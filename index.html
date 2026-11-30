@@ -112,6 +112,17 @@ let selected = [];  // array of address objects
 let addrMarkers = [];
 let drawingPoints = [];  // polygon freeform: lat/lng vertices clicked so far
 let drawLayer = null, drawMap = null;
+let mapObj = null;           // the Leaflet map, set once in initMap
+let explodeLayer = null;     // sub-dots for the currently-exploded single address
+let explodedAddr = null;     // which address (building mode only) is exploded, if any
+
+// Dot radius scaled by occupant count (so a 1-person address and a 15-person
+// address don't look the same) — sqrt, not linear, so crowding reads without
+// one address visually swallowing its neighbors.
+function sizeForCount(n){
+  if(!n) return 3;
+  return Math.max(3, Math.min(13, 3 + 2.3*Math.sqrt(n)));
+}
 
 function hexToRgb(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
 function lerpColor(a,b,t){const ca=hexToRgb(a),cb=hexToRgb(b);const r=ca.map((c,i)=>Math.round(c+(cb[i]-c)*t));return `rgb(${r[0]},${r[1]},${r[2]})`;}
@@ -204,11 +215,11 @@ function renderLegend(){
     <div class="lgGrad" style="background:linear-gradient(to right, #f2e9d8, #8c3b2e);"></div>
     <div class="lgEnds"><span>0%</span><span>100%</span></div>
     <div class="lgSwatchRow"><span class="lgSwatch" style="background:#999"></span>No census match</div>
-    <div class="lgNote">Shaded by each address's most recent census year on record. Change the variable/value below — the map, and every chart in both panels, update together.</div>`;
+    <div class="lgNote">Shaded by each address's most recent census year on record. Dot size ∝ √(occupants) — a bigger dot had more residents, not just higher %. Click a single address to see it explode into one dot per resident. Change the variable/value below — the map, and every chart in both panels, update together.</div>`;
 }
 
 function onVariableChanged(){
-  redrawMarkers(); renderLegend(); renderSelection(); renderNeighborhood();
+  redrawMarkers(); renderLegend(); renderSelection(); renderNeighborhood(); renderExplode();
 }
 
 function renderControls(){
@@ -530,10 +541,43 @@ function selectAddress(a, additive){
   if(mode==='block'){
     const key = groupKeyFor(a);
     selected = DATA.addresses.filter(x=>groupKeyFor(x)===key);
+    explodedAddr = null;
   } else {
     selected = [a];
+    // single-building click: explode into one dot per resident (latest year
+    // on record), each colored by the active variable, so you can see the
+    // individuals an aggregate dot was standing in for.
+    explodedAddr = a;
   }
   renderSelection();
+  renderExplode();
+}
+
+// Draws explodedAddr's residents as a small ring of sub-dots around its real
+// map position, colored by the active variable (and outlined if they match
+// the active value) — recomputed on pan/zoom since it's in screen space.
+function renderExplode(){
+  if(!explodeLayer) return;
+  explodeLayer.clearLayers();
+  if(!explodedAddr || !mapObj) return;
+  const d = latestYearData(explodedAddr);
+  if(!d || !d.residents || !d.residents.length) return;
+  const residents = d.residents;
+  const n = residents.length;
+  const center = mapObj.latLngToLayerPoint(explodedAddr.latlon);
+  const R = Math.min(30, 10 + n*1.1);
+  const v = VARIABLES.find(x=>x.k===variable);
+  residents.forEach((r,i)=>{
+    const angle = (2*Math.PI*i/n) - Math.PI/2;
+    const pt = center.add(L.point(Math.cos(angle)*R, Math.sin(angle)*R));
+    const ll = mapObj.layerPointToLatLng(pt);
+    const rv = residentValue(r, v);
+    const col = rv!=null ? valueColor(v.k, rv) : '#bcae8f';
+    const isMatch = value && rv===value;
+    const label = [r.relate, r.race, r.ownership, r.occ_bucket, r.origin].filter(Boolean).join(' · ');
+    L.circleMarker(ll, {radius:4.2, weight: isMatch?2:0.75, color: isMatch?'#2a241c':'#fff',
+      fillColor: col, fillOpacity:0.95}).bindTooltip(label).addTo(explodeLayer);
+  });
 }
 
 function redrawMarkers(){
@@ -542,6 +586,7 @@ function redrawMarkers(){
 
 function initMap(){
   const map = L.map('map', {zoomSnap:0.25}).setView([39.1095, -84.5125], 15);
+  mapObj = map;
   const grayBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
     attribution: 'Esri, HERE, Garmin', maxZoom: 19
   });
@@ -589,12 +634,17 @@ function initMap(){
   const markerLayer = L.layerGroup().addTo(map);
   DATA.addresses.forEach(a=>{
     if(!a.latlon) return;
-    const m = L.circleMarker(a.latlon, {radius:4, weight:1, color:colorFor(a), fillColor:colorFor(a), fillOpacity:0.9});
+    const nResidents = (latestYearData(a) || {}).residents?.length || 0;
+    const r = sizeForCount(nResidents);
+    const m = L.circleMarker(a.latlon, {radius:r, weight:1, color:colorFor(a), fillColor:colorFor(a), fillOpacity:0.9});
     m._addr = a;
     m.on('click', (e)=>{ L.DomEvent.stopPropagation(e); selectAddress(a); });
     m.addTo(markerLayer);
     addrMarkers.push(m);
   });
+
+  explodeLayer = L.layerGroup().addTo(map);
+  map.on('moveend zoomend', renderExplode);
 
   // freeform polygon select: click to place corners (any shape, including a
   // rotated or irregular full city block), click "Finish shape" to select.
@@ -647,7 +697,9 @@ function finishShape(){
   if(drawingPoints.length<3) return;
   const poly = drawingPoints.slice();
   selected = DATA.addresses.filter(a=> a.latlon && pointInPolygon(L.latLng(a.latlon), poly));
+  explodedAddr = null;
   renderSelection();
+  renderExplode();
   cancelDrawing();
   renderHint();
 }
@@ -659,14 +711,14 @@ fetch('otr_geo_data.json').then(r=>r.json()).then(d=>{
   renderNeighborhood();
   initMap();
   renderLegend();
-  document.getElementById('clearBtn').onclick = ()=>{ selected=[]; cancelDrawing(); renderSelection(); };
+  document.getElementById('clearBtn').onclick = ()=>{ selected=[]; explodedAddr=null; cancelDrawing(); renderSelection(); renderExplode(); };
   document.getElementById('finishShapeBtn').onclick = finishShape;
   document.getElementById('cancelShapeBtn').onclick = ()=>{ cancelDrawing(); renderHint(); };
   const nAddr = DATA.addresses.length, nCensus = DATA.addresses.filter(a=>a.census_by_year).length;
   document.getElementById('caveat').innerHTML =
     `<b>Status:</b> ${Object.keys(DATA.sheets).length} Sanborn sheet pieces placed on real geographic coordinates ` +
-    `(from hand-placed georeferencing, not pixel positions), across 4 sheets (101, 102, 103, 135). ${nAddr} addresses are ` +
-    `anchored, ${nCensus} of them matched to census records. Sheets 102, 103 and 135's addresses are precisely remapped ` +
+    `(from hand-placed georeferencing, not pixel positions), across 6 sheets (101, 102, 103, 135, 136, 137). ${nAddr} addresses are ` +
+    `anchored, ${nCensus} of them matched to census records. Sheets 102, 103, 135, 136 and 137's addresses are precisely remapped ` +
     `from the full sheet's pixel space into each one's own trimmed-piece georeference (recovered via feature matching ` +
     `between the full sheet scan and the piece image). ` +
     `<b>Not yet in this extract:</b> educational attainment (never pulled — would need a further IPUMS extract with EDUC) ` +

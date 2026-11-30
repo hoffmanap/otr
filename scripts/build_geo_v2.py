@@ -264,8 +264,8 @@ def summarize(recs):
 GEO_DIR = "/tmp/claude-0/-home-claude/c86972de-12b7-563c-9738-b8020d1cd326/scratchpad/geo_ledger"
 OTR_DIR = "/home/claude/otr"
 
-addr_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_addresses_3sheets.csv")))
-ipums_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_ipums_all_years.csv")))
+addr_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_addresses_6sheets.csv")))
+ipums_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_ipums_all_years_6sheets.csv")))
 
 by_addr_year = defaultdict(list)
 for r in ipums_rows:
@@ -278,6 +278,8 @@ old_sheets = {
     "vol025_sheet102.jpg": {"w":1634,"h":1949,"code":"102a"},
     "vol025_sheet103.jpg": {"w":1637,"h":1949,"code":"103a"},
     "vol025_sheet135.jpg": {"w":1652,"h":1949,"code":"135a"},
+    "vol025_sheet136.jpg": {"w":1637,"h":1949,"code":"136a"},
+    "vol025_sheet137.jpg": {"w":1652,"h":1949,"code":"137a"},
 }
 
 def affine_latlon(u, v, corners):
@@ -303,6 +305,10 @@ FULL_TO_PIECE_PX = {
                              [0.00018404918506584545, 1.4279275104029436, 245.13729780896122]],
     "vol025_sheet135.jpg": [[1.2352470241611107, -0.00010939004087052401, 180.63988693987704],
                              [0.00010939004087052401, 1.2352470241611107, 314.9480510686093]],
+    "vol025_sheet136.jpg": [[1.2485196193660428, -0.0002509383822426993, 230.2777018511881],
+                             [0.0002509383822426993, 1.2485196193660428, 330.8418268465381]],
+    "vol025_sheet137.jpg": [[1.3754488244077985, 0.0001840731341552536, 120.85570603895313],
+                             [-0.0001840731341552536, 1.3754488244077985, 249.376784422992]],
 }
 def invert_affine(M):
     a,b,tx = M[0]; c,d,ty = M[1]
@@ -368,7 +374,7 @@ for key, info in old_sheets.items():
     # the full sheet), so adding them here would stack an exact-duplicate image
     # on top of the real split-piece pieces and bury building detail. Only 101
     # has its own distinct georeference, so only it gets a "full_" entry.
-    if info['code'] in ('102a', '103a', '135a'):
+    if info['code'] in ('102a', '103a', '135a', '136a', '137a'):
         continue
     corners = manifest[info['code']]
     img_name = {"vol025_sheet101.jpg":"sheet101.jpg","vol025_sheet102.jpg":"sheet102.jpg","vol025_sheet103.jpg":"sheet103.jpg"}[key]
