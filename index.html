@@ -723,7 +723,10 @@ fetch('otr_geo_data.json').then(r=>r.json()).then(d=>{
     `between the full sheet scan and the piece image). ` +
     `<b>Not yet in this extract:</b> educational attainment (never pulled — would need a further IPUMS extract with EDUC) ` +
     `and home value (reported by too few owners in this renter-heavy neighborhood to be meaningful — well under 1% of ` +
-    `records across all years). Monthly rent is shown where the 1940 sample reports it.`;
+    `records across all years). Monthly rent is shown where the 1940 sample reports it. ` +
+    `Sanborn sheets print a deliberate overlap margin along shared edges with their neighbors — 56 of the 66 sheets here ` +
+    `have had that shared margin clipped (split down the middle and made transparent on whichever sheet's own printed area ` +
+    `is farther from that ground) so adjacent sheets no longer double-cover the same blocks.`;
 });
 </script>
 </body>
