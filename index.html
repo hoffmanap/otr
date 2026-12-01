@@ -717,8 +717,8 @@ fetch('otr_geo_data.json').then(r=>r.json()).then(d=>{
   const nAddr = DATA.addresses.length, nCensus = DATA.addresses.filter(a=>a.census_by_year).length;
   document.getElementById('caveat').innerHTML =
     `<b>Status:</b> ${Object.keys(DATA.sheets).length} Sanborn sheet pieces placed on real geographic coordinates ` +
-    `(from hand-placed georeferencing, not pixel positions), across 8 sheets (101, 102, 103, 135, 136, 137, 141, 143). ${nAddr} addresses are ` +
-    `anchored, ${nCensus} of them matched to census records. Sheets 102, 103, 135, 136, 137, 141 and 143's addresses are precisely remapped ` +
+    `(from hand-placed georeferencing, not pixel positions), across 10 sheets (101, 102, 103, 135, 136, 137, 141, 143, 145, 146). ${nAddr} addresses are ` +
+    `anchored, ${nCensus} of them matched to census records. Sheets 102, 103, 135, 136, 137, 141, 143, 145 and 146's addresses are precisely remapped ` +
     `from the full sheet's pixel space into each one's own trimmed-piece georeference (recovered via feature matching ` +
     `between the full sheet scan and the piece image). ` +
     `<b>Not yet in this extract:</b> educational attainment (never pulled — would need a further IPUMS extract with EDUC) ` +
