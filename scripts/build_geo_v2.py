@@ -264,8 +264,8 @@ def summarize(recs):
 GEO_DIR = "/tmp/claude-0/-home-claude/c86972de-12b7-563c-9738-b8020d1cd326/scratchpad/geo_ledger"
 OTR_DIR = "/home/claude/otr"
 
-addr_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_addresses_10sheets.csv")))
-ipums_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_ipums_all_years_10sheets.csv")))
+addr_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_addresses_11sheets.csv")))
+ipums_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_ipums_all_years_11sheets.csv")))
 
 by_addr_year = defaultdict(list)
 for r in ipums_rows:
@@ -284,6 +284,7 @@ old_sheets = {
     "vol025_sheet143.jpg": {"w":1652,"h":1949,"code":"143a"},
     "vol025_sheet145.jpg": {"w":1652,"h":1949,"code":"145a"},
     "vol025_sheet146.jpg": {"w":1641,"h":1949,"code":"146a"},
+    "vol025_sheet147.jpg": {"w":1652,"h":1949,"code":"147a"},
 }
 
 def affine_latlon(u, v, corners):
@@ -321,6 +322,8 @@ FULL_TO_PIECE_PX = {
                              [-0.00024962586425446325, 1.184876611635137, 384.92287467394374]],
     "vol025_sheet146.jpg": [[1.2030963739685374, 1.7166151015278717e-05, 487.49584491127274],
                              [-1.7166151015278717e-05, 1.2030963739685374, 361.74814290831193]],
+    "vol025_sheet147.jpg": [[1.4988358069131444, 0.0001171225049782533, 436.40562339237397],
+                             [-0.0001171225049782533, 1.4988358069131444, 128.147004213882]],
 }
 def invert_affine(M):
     a,b,tx = M[0]; c,d,ty = M[1]
@@ -386,7 +389,7 @@ for key, info in old_sheets.items():
     # the full sheet), so adding them here would stack an exact-duplicate image
     # on top of the real split-piece pieces and bury building detail. Only 101
     # has its own distinct georeference, so only it gets a "full_" entry.
-    if info['code'] in ('102a', '103a', '135a', '136a', '137a', '141a', '143a', '145a', '146a'):
+    if info['code'] in ('102a', '103a', '135a', '136a', '137a', '141a', '143a', '145a', '146a', '147a'):
         continue
     corners = manifest[info['code']]
     img_name = {"vol025_sheet101.jpg":"sheet101.jpg","vol025_sheet102.jpg":"sheet102.jpg","vol025_sheet103.jpg":"sheet103.jpg"}[key]
