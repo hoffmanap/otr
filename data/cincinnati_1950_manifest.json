@@ -234,24 +234,6 @@
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 110)"
  },
  {
-  "sheet": "111",
-  "file": "sheet_111.webp",
-  "topleft": [
-   39.11357235896514,
-   -84.51931658079774
-  ],
-  "topright": [
-   39.11357235896514,
-   -84.51268341920228
-  ],
-  "bottomleft": [
-   39.10744452928495,
-   -84.51931658079774
-  ],
-  "order": 13,
-  "placement": "hand-placed via georeferencer tool"
- },
- {
   "sheet": "112a",
   "file": "sheet_112a.png",
   "topleft": [
@@ -266,7 +248,7 @@
    39.100348840112794,
    -84.50959593067614
   ],
-  "order": 14,
+  "order": 13,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 112)"
  },
  {
@@ -284,7 +266,7 @@
    39.100663147257684,
    -84.5078685875298
   ],
-  "order": 15,
+  "order": 14,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 113)"
  },
  {
@@ -302,7 +284,7 @@
    39.09967394190477,
    -84.50588103347408
   ],
-  "order": 16,
+  "order": 15,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 114)"
  },
  {
@@ -320,7 +302,7 @@
    39.098042478282856,
    -84.51213061809541
   ],
-  "order": 17,
+  "order": 16,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 115)"
  },
  {
@@ -338,7 +320,7 @@
    39.09830267486056,
    -84.51054811477663
   ],
-  "order": 18,
+  "order": 17,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 116)"
  },
  {
@@ -356,7 +338,7 @@
    39.09855246289456,
    -84.50892001382418
   ],
-  "order": 19,
+  "order": 18,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 117)"
  },
  {
@@ -374,7 +356,7 @@
    39.098743993418246,
    -84.50749039743614
   ],
-  "order": 20,
+  "order": 19,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 118)"
  },
  {
@@ -392,7 +374,7 @@
    39.094435039345186,
    -84.51122403144839
   ],
-  "order": 21,
+  "order": 20,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 119)"
  },
  {
@@ -410,7 +392,7 @@
    39.094630857355384,
    -84.50971126556354
   ],
-  "order": 22,
+  "order": 21,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 120)"
  },
  {
@@ -428,7 +410,7 @@
    39.09495128760588,
    -84.50810194017816
   ],
-  "order": 23,
+  "order": 22,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 121)"
  },
  {
@@ -446,7 +428,7 @@
    39.09536370467328,
    -84.50657844659509
   ],
-  "order": 24,
+  "order": 23,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 122)"
  },
  {
@@ -464,7 +446,7 @@
    39.098009186863976,
    -84.50513005248698
   ],
-  "order": 25,
+  "order": 24,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 123)"
  },
  {
@@ -482,7 +464,7 @@
    39.105231928002866,
    -84.4978612661392
   ],
-  "order": 26,
+  "order": 25,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 132)"
  },
  {
@@ -500,7 +482,7 @@
    39.10773572380083,
    -84.49842453002933
   ],
-  "order": 27,
+  "order": 26,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 133)"
  },
  {
@@ -518,7 +500,7 @@
    39.103826976378514,
    -84.49926137925968
   ],
-  "order": 28,
+  "order": 27,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 131)"
  },
  {
@@ -536,7 +518,7 @@
    39.10785019021054,
    -84.4953426720114
   ],
-  "order": 29,
+  "order": 28,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 134)"
  },
  {
@@ -554,7 +536,7 @@
    39.102143359835395,
    -84.505465943934
   ],
-  "order": 30,
+  "order": 29,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 135)"
  },
  {
@@ -572,7 +554,7 @@
    39.10307766878146,
    -84.50239419905864
   ],
-  "order": 31,
+  "order": 30,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 136)"
  },
  {
@@ -590,7 +572,7 @@
    39.104513829017215,
    -84.50682520816498
   ],
-  "order": 32,
+  "order": 31,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 137)"
  },
  {
@@ -608,7 +590,7 @@
    39.112480892941484,
    -84.51079219683066
   ],
-  "order": 33,
+  "order": 32,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 149)"
  },
  {
@@ -626,7 +608,7 @@
    39.10087706499655,
    -84.50213674824388
   ],
-  "order": 34,
+  "order": 33,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 129)"
  },
  {
@@ -644,7 +626,7 @@
    39.10251151355797,
    -84.49985414715866
   ],
-  "order": 35,
+  "order": 34,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 130)"
  },
  {
@@ -662,7 +644,7 @@
    39.109044867843195,
    -84.50663477220293
   ],
-  "order": 36,
+  "order": 35,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 143)"
  },
  {
@@ -680,7 +662,7 @@
    39.10711965612047,
    -84.51453387743832
   ],
-  "order": 37,
+  "order": 36,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 145)"
  },
  {
@@ -698,7 +680,7 @@
    39.107386062267,
    -84.51286822557451
   ],
-  "order": 38,
+  "order": 37,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 146)"
  },
  {
@@ -716,7 +698,7 @@
    39.10981698715122,
    -84.51185435055297
   ],
-  "order": 39,
+  "order": 38,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 147)"
  },
  {
@@ -734,7 +716,7 @@
    39.107612924574404,
    -84.51124012470245
   ],
-  "order": 40,
+  "order": 39,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 148)"
  },
  {
@@ -752,7 +734,7 @@
    39.11006671316343,
    -84.51029062247768
   ],
-  "order": 41,
+  "order": 40,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 150)"
  },
  {
@@ -770,7 +752,7 @@
    39.11270306679154,
    -84.51589107762257
   ],
-  "order": 42,
+  "order": 41,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 151)"
  },
  {
@@ -788,7 +770,7 @@
    39.11097203332843,
    -84.5155155666462
   ],
-  "order": 43,
+  "order": 42,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 152)"
  },
  {
@@ -806,7 +788,7 @@
    39.11294291995149,
    -84.51686471678806
   ],
-  "order": 44,
+  "order": 43,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 153)"
  },
  {
@@ -824,7 +806,7 @@
    39.112880488931374,
    -84.51473504308802
   ],
-  "order": 45,
+  "order": 44,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 154)"
  },
  {
@@ -842,7 +824,7 @@
    39.1162611409946,
    -84.51733456424967
   ],
-  "order": 46,
+  "order": 45,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 158)"
  },
  {
@@ -860,7 +842,7 @@
    39.11527791202549,
    -84.50963080036817
   ],
-  "order": 47,
+  "order": 46,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 160)"
  },
  {
@@ -878,7 +860,7 @@
    39.115161372944115,
    -84.50652748309574
   ],
-  "order": 48,
+  "order": 47,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 161)"
  },
  {
@@ -896,7 +878,7 @@
    39.11232066693918,
    -84.50682252645497
   ],
-  "order": 49,
+  "order": 48,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 162)"
  },
  {
@@ -914,7 +896,7 @@
    39.11362135851404,
    -84.52745676040652
   ],
-  "order": 50,
+  "order": 49,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 207)"
  },
  {
@@ -932,7 +914,7 @@
    39.11345155288657,
    -84.52529070489018
   ],
-  "order": 51,
+  "order": 50,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 208)"
  },
  {
@@ -950,7 +932,7 @@
    39.112768113634516,
    -84.5224732160569
   ],
-  "order": 52,
+  "order": 51,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 209)"
  },
  {
@@ -968,7 +950,7 @@
    39.11244347404349,
    -84.51920360342325
   ],
-  "order": 53,
+  "order": 52,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 210)"
  },
  {
@@ -986,7 +968,7 @@
    39.116372541237034,
    -84.53767061257285
   ],
-  "order": 54,
+  "order": 53,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 213)"
  },
  {
@@ -1004,7 +986,7 @@
    39.11686364701988,
    -84.53495085239449
   ],
-  "order": 55,
+  "order": 54,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 214)"
  },
  {
@@ -1022,7 +1004,7 @@
    39.11632677197364,
    -84.5314586162567
   ],
-  "order": 56,
+  "order": 55,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 215)"
  },
  {
@@ -1040,7 +1022,7 @@
    39.116201908871034,
    -84.52924311141079
   ],
-  "order": 57,
+  "order": 56,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 216)"
  },
  {
@@ -1058,7 +1040,7 @@
    39.11590848456213,
    -84.52709734439848
   ],
-  "order": 58,
+  "order": 57,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 217)"
  },
  {
@@ -1076,7 +1058,7 @@
    39.12205884726568,
    -84.52050956078634
   ],
-  "order": 59,
+  "order": 58,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 231)"
  },
  {
@@ -1094,7 +1076,7 @@
    39.120199516071345,
    -84.52107846740147
   ],
-  "order": 60,
+  "order": 59,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 230)"
  },
  {
@@ -1112,7 +1094,7 @@
    39.115115617523934,
    -84.5128387209433
   ],
-  "order": 61,
+  "order": 60,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 159)"
  },
  {
@@ -1130,7 +1112,7 @@
    39.11255392755501,
    -84.50987488031389
   ],
-  "order": 62,
+  "order": 61,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 156)"
  },
  {
@@ -1148,7 +1130,7 @@
    39.11809560691012,
    -84.51838016510011
   ],
-  "order": 63,
+  "order": 62,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 157)"
  },
  {
@@ -1166,7 +1148,7 @@
    39.11917561404621,
    -84.51809316851143
   ],
-  "order": 64,
+  "order": 63,
   "placement": "hand-placed via georeferencer tool (split piece b of sheet 157)"
  },
  {
@@ -1184,7 +1166,7 @@
    39.09824447113479,
    -84.50156807897416
   ],
-  "order": 65,
+  "order": 64,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 124)"
  },
  {
@@ -1202,7 +1184,7 @@
    39.10174124112953,
    -84.50165391466938
   ],
-  "order": 66,
+  "order": 65,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 126)"
  },
  {
@@ -1220,7 +1202,331 @@
    39.10667009693234,
    -84.50699150611473
   ],
-  "order": 67,
+  "order": 66,
   "placement": "hand-placed via georeferencer tool (split piece a of sheet 141)"
+ },
+ {
+  "sheet": "140a",
+  "file": "sheet_140a.png",
+  "topleft": [
+   39.11016284979766,
+   -84.50159511336875
+  ],
+  "topright": [
+   39.1082602034037,
+   -84.4985371842955
+  ],
+  "bottomleft": [
+   39.10770242095744,
+   -84.50413763374347
+  ],
+  "order": 67,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 140)"
+ },
+ {
+  "sheet": "142a",
+  "file": "sheet_142a.png",
+  "topleft": [
+   39.10976254949803,
+   -84.50570845211428
+  ],
+  "topright": [
+   39.11102831385945,
+   -84.50315058179564
+  ],
+  "bottomleft": [
+   39.10777300678731,
+   -84.50407326273259
+  ],
+  "order": 68,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 142)"
+ },
+ {
+  "sheet": "155a",
+  "file": "sheet_155a.png",
+  "topleft": [
+   39.11522191964936,
+   -84.51215338949379
+  ],
+  "topright": [
+   39.11501362670498,
+   -84.50942963397543
+  ],
+  "bottomleft": [
+   39.11276181316467,
+   -84.51246589386426
+  ],
+  "order": 69,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 155)"
+ },
+ {
+  "sheet": "203a",
+  "file": "sheet_203a.png",
+  "topleft": [
+   39.116477519900755,
+   -84.53758187956771
+  ],
+  "topright": [
+   39.11624734573394,
+   -84.53421661229444
+  ],
+  "bottomleft": [
+   39.11433336948785,
+   -84.53782549528768
+  ],
+  "order": 70,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 203)"
+ },
+ {
+  "sheet": "204a",
+  "file": "sheet_204a.png",
+  "topleft": [
+   39.11687890829745,
+   -84.534624546989
+  ],
+  "topright": [
+   39.11669296755807,
+   -84.53138083193674
+  ],
+  "bottomleft": [
+   39.11410003968023,
+   -84.53488916184533
+  ],
+  "order": 71,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 204)"
+ },
+ {
+  "sheet": "205a",
+  "file": "sheet_205a.png",
+  "topleft": [
+   39.116398798458626,
+   -84.53148481692601
+  ],
+  "topright": [
+   39.116243547309764,
+   -84.52925115823747
+  ],
+  "bottomleft": [
+   39.11395418364786,
+   -84.53176707029344
+  ],
+  "order": 72,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 205)"
+ },
+ {
+  "sheet": "218a",
+  "file": "sheet_218a.png",
+  "topleft": [
+   39.11895092844104,
+   -84.52402599171764
+  ],
+  "topright": [
+   39.11943158944255,
+   -84.5210087290902
+  ],
+  "bottomleft": [
+   39.11586059344034,
+   -84.52320814217143
+  ],
+  "order": 73,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 218)"
+ },
+ {
+  "sheet": "219a",
+  "file": "sheet_219a.png",
+  "topleft": [
+   39.120421595043766,
+   -84.5212621750959
+  ],
+  "topright": [
+   39.12089639162954,
+   -84.5179693370378
+  ],
+  "bottomleft": [
+   39.117450818093815,
+   -84.5205505222762
+  ],
+  "order": 74,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 219)"
+ },
+ {
+  "sheet": "220a",
+  "file": "sheet_220a.png",
+  "topleft": [
+   39.11817540582399,
+   -84.52070403729672
+  ],
+  "topright": [
+   39.1187573483473,
+   -84.51738238334657
+  ],
+  "bottomleft": [
+   39.11501988606662,
+   -84.51978564262392
+  ],
+  "order": 75,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 220)"
+ },
+ {
+  "sheet": "227a",
+  "file": "sheet_227a.png",
+  "topleft": [
+   39.12253029639349,
+   -84.52937547569961
+  ],
+  "topright": [
+   39.12224769469592,
+   -84.52601584716773
+  ],
+  "bottomleft": [
+   39.11946216451259,
+   -84.52980426029232
+  ],
+  "order": 76,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 227)"
+ },
+ {
+  "sheet": "228a",
+  "file": "sheet_228a.png",
+  "topleft": [
+   39.12250348540009,
+   -84.52695745117039
+  ],
+  "topright": [
+   39.12229906084138,
+   -84.52370166837129
+  ],
+  "bottomleft": [
+   39.11915692799571,
+   -84.52730655611605
+  ],
+  "order": 77,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 228)"
+ },
+ {
+  "sheet": "229a",
+  "file": "sheet_229a.png",
+  "topleft": [
+   39.119085055252356,
+   -84.52545480766578
+  ],
+  "topright": [
+   39.12142509466661,
+   -84.52403157949449
+  ],
+  "bottomleft": [
+   39.11772939272095,
+   -84.52175170183183
+  ],
+  "order": 78,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 229)"
+ },
+ {
+  "sheet": "125a",
+  "file": "sheet_125a.png",
+  "topleft": [
+   39.1061537597409,
+   -84.49674710768983
+  ],
+  "topright": [
+   39.10467197118238,
+   -84.49448704719545
+  ],
+  "bottomleft": [
+   39.10397262552373,
+   -84.49912190437318
+  ],
+  "order": 79,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 125)"
+ },
+ {
+  "sheet": "127a",
+  "file": "sheet_127a.png",
+  "topleft": [
+   39.109038776440094,
+   -84.49391355361503
+  ],
+  "topright": [
+   39.107171665181966,
+   -84.49149101913869
+  ],
+  "bottomleft": [
+   39.10649315735421,
+   -84.49717193900648
+  ],
+  "order": 80,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 127)"
+ },
+ {
+  "sheet": "111a",
+  "file": "sheet_111a.png",
+  "topleft": [
+   39.102728866716205,
+   -84.51179681997847
+  ],
+  "topright": [
+   39.102998521937934,
+   -84.51011091445812
+  ],
+  "bottomleft": [
+   39.10011779175247,
+   -84.51110333229178
+  ],
+  "order": 81,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 111)"
+ },
+ {
+  "sheet": "128a",
+  "file": "sheet_128a.png",
+  "topleft": [
+   39.112323794050134,
+   -84.49213883324184
+  ],
+  "topright": [
+   39.11096994758546,
+   -84.48958397059741
+  ],
+  "bottomleft": [
+   39.11004589468632,
+   -84.49414372296036
+  ],
+  "order": 82,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 128)"
+ },
+ {
+  "sheet": "206a",
+  "file": "sheet_206a.png",
+  "topleft": [
+   39.11623221316523,
+   -84.52930942495605
+  ],
+  "topright": [
+   39.11610198727187,
+   -84.52722340822221
+  ],
+  "bottomleft": [
+   39.113742064534286,
+   -84.52956765890123
+  ],
+  "order": 83,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 206)"
+ },
+ {
+  "sheet": "144a",
+  "file": "sheet_144a.png",
+  "topleft": [
+   39.114159235853336,
+   -84.50324483167772
+  ],
+  "topright": [
+   39.11300948940637,
+   -84.49998021080646
+  ],
+  "bottomleft": [
+   39.111028235064516,
+   -84.50507640883771
+  ],
+  "order": 84,
+  "placement": "hand-placed via georeferencer tool (split piece a of sheet 144)"
  }
 ]
