@@ -249,11 +249,15 @@ function renderLegend(){
   if(!el) return;
   const v = VARIABLES.find(x=>x.k===variable);
   if(colorMode==='all'){
-    const opts = (VALUE_OPTIONS[v.k] || []).slice(0, PALETTE.length);
+    const allOpts = VALUE_OPTIONS[v.k] || [];
+    const opts = allOpts.slice(0, currentPalette().length);
+    const overflow = allOpts.length - opts.length;
     const rows = opts.map(([val])=>
       `<div class="lgSwatchRow" style="cursor:pointer;" data-var="${v.k}" data-val="${escapeAttr(val)}">` +
       `<span class="lgSwatch" style="background:${valueColor(v.k,val)}"></span>${val}</div>`
-    ).join('');
+    ).join('') + (overflow>0
+      ? `<div class="lgSwatchRow"><span class="lgSwatch" style="background:${OTHER_COLOR}"></span>Other (${overflow} more values)</div>`
+      : '');
     el.innerHTML = `<div class="lgTitle">${v.label} <span style="font-weight:400;">— all values</span></div>
       ${rows}
       <div class="lgSwatchRow"><span class="lgSwatch" style="background:#999"></span>No census match</div>
@@ -428,12 +432,29 @@ function chartCard(label, sub, chartHtml, legendHtml){
 
 // Stable color per value, ranked by that value's overall frequency across the
 // whole dataset (so a color always means the same thing in every chart).
-const PALETTE = ['#4a7c6f','#6b8f71','#a8b86a','#d9b44a','#c97d3f','#b24d3f','#8c3b2e','#6b7a8f','#4a5a73','#7d6b8f','#a65b5b','#5ba67d'];
+// Validated 8-hue categorical palette (fixed order, not cycled — each slot's
+// hue chosen so every adjacent pair clears CVD-safety and normal-vision
+// separation floors in both light and dark mode; run the dataviz skill's
+// validate_palette.js to re-check). Past 8 values, a value folds into a
+// neutral "Other" bucket rather than reusing or blending a hue — on a map
+// with many simultaneous dots (an "all-pairs" context, not just neighbors),
+// more than a handful of hues on screen together stops being legible anyway.
+const PALETTE_LIGHT = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+const PALETTE_DARK  = ['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'];
+const OTHER_COLOR = '#9a9a9a';
+function isDarkTheme(){
+  const attr = document.documentElement.getAttribute('data-theme');
+  if(attr==='dark') return true;
+  if(attr==='light') return false;
+  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function currentPalette(){ return isDarkTheme() ? PALETTE_DARK : PALETTE_LIGHT; }
 function valueColor(vKey, val){
   const opts = VALUE_OPTIONS[vKey] || [];
   const idx = opts.findIndex(([v])=>v===val);
-  if(idx<0 || idx>=PALETTE.length) return '#9a9a9a';
-  return PALETTE[idx];
+  const pal = currentPalette();
+  if(idx<0 || idx>=pal.length) return OTHER_COLOR;
+  return pal[idx];
 }
 
 // Called from inline onclick handlers inside the charts themselves — clicking
@@ -474,7 +495,7 @@ document.addEventListener('click', (e)=>{
 // collapse into a non-clickable "Other"), and every segment/legend entry is
 // clickable: click it, and the map + every chart recolor by that exact value.
 function categoryBreakdown(addrs, v, filtered){
-  const topVals = (VALUE_OPTIONS[v.k] || []).slice(0, PALETTE.length).map(([val])=>val);
+  const topVals = (VALUE_OPTIONS[v.k] || []).slice(0, currentPalette().length).map(([val])=>val);
   const bars = YEARS.map(yr=>{
     let residents = residentsForYear(addrs, yr);
     if(filtered) residents = filterByActive(residents);
