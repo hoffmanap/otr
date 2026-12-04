@@ -75,6 +75,7 @@
     <h1>Neighborhood Composition Atlas <span class="pill">OTR</span></h1>
     <div class="sub">Neighborhood composition change, 1900–1940. Real-georeferenced Sanborn sheets, Cincinnati Over-the-Rhine.</div>
 
+    <div class="ctrl-row" id="detailRow"></div>
     <div class="ctrl-row" id="yearRow"></div>
     <div class="ctrl-row" id="colorByRow"></div>
     <div class="ctrl-row" id="modeRow"></div>
@@ -109,6 +110,9 @@ let variable = 'race';   // which VARIABLES[k] is active
 let value = 'Black';     // which specific value within that variable is active
 let selectedYear = 'latest';  // 'latest' or one of YEARS — which census year's data colors/sizes the map
 let colorMode = 'single';     // 'single' (gradient by % of one value) or 'all' (categorical, by each address's most common value)
+let dotMode = 'address';      // 'address' (one dot per address) or 'block' (aggregated one dot per block face)
+let BLOCK_GROUPS = null;      // cached blockGroups() result
+let markerLayerObj = null;    // the Leaflet layer group holding the current address/block dots
 let VALUE_OPTIONS = {};  // variable key -> [[value,totalCount], ...] discovered from data
 let mode = 'building';
 let selected = [];  // array of address objects
@@ -224,24 +228,63 @@ function majorityValue(residents, v){
   return entries[0][0];
 }
 
-function colorFor(a){
-  const d = yearDataFor(a);
-  if(!d || !d.residents) return '#999';
-  const v = VARIABLES.find(x=>x.k===variable);
+// Shared by both dot modes: given a pooled resident list (one address's, or
+// a whole block face's), returns the map-marker color under the active
+// variable/value/colorMode.
+function colorForResidents(residents, v){
   if(colorMode==='all'){
-    const mv = majorityValue(d.residents, v);
+    const mv = majorityValue(residents, v);
     return mv==null ? '#999' : valueColor(v.k, mv);
   }
-  const s = shareForResidents(d.residents, v, value);
+  const s = shareForResidents(residents, v, value);
   if(!s) return '#999';
   const t = Math.max(0, Math.min(1, s.pct/100));
   return lerpColor('#f2e9d8', '#8c3b2e', t);
+}
+
+function colorFor(a){
+  const d = yearDataFor(a);
+  const residents = (d && d.residents) ? d.residents : [];
+  const v = VARIABLES.find(x=>x.k===variable);
+  return colorForResidents(residents, v);
+}
+
+// Groups every address into its block face (sheet + block_id), with a
+// centroid for the aggregate marker — computed once and cached, since the
+// grouping itself never changes (only which residents/year/variable color it).
+function blockGroups(){
+  if(BLOCK_GROUPS) return BLOCK_GROUPS;
+  const groups = {};
+  DATA.addresses.forEach(a=>{
+    if(!a.latlon) return;
+    const key = a.sheet+'|'+a.block_id;
+    if(!groups[key]) groups[key] = {key, block_id:a.block_id, sheet:a.sheet, addrs:[], latSum:0, lonSum:0};
+    const g = groups[key];
+    g.addrs.push(a);
+    g.latSum += a.latlon[0];
+    g.lonSum += a.latlon[1];
+  });
+  BLOCK_GROUPS = Object.values(groups).map(g=>({...g, center:[g.latSum/g.addrs.length, g.lonSum/g.addrs.length]}));
+  return BLOCK_GROUPS;
+}
+
+function residentsForGroup(group){
+  let residents = [];
+  group.addrs.forEach(a=>{
+    const d = yearDataFor(a);
+    if(d && d.residents) residents = residents.concat(d.residents);
+  });
+  return residents;
 }
 
 function uid(a){ return a.sheet+'|'+a.block_id+'|'+a.address; }
 
 function yearLabelPhrase(){
   return selectedYear==='latest' ? "each address's most recent census year on record" : `the ${selectedYear} census`;
+}
+
+function dotModePhrase(){
+  return dotMode==='block' ? ' Each dot is one block face (all its addresses pooled), not one address.' : '';
 }
 
 function renderLegend(){
@@ -261,7 +304,7 @@ function renderLegend(){
     el.innerHTML = `<div class="lgTitle">${v.label} <span style="font-weight:400;">— all values</span></div>
       ${rows}
       <div class="lgSwatchRow"><span class="lgSwatch" style="background:#999"></span>No census match</div>
-      <div class="lgNote">Each dot is colored by its <b>most common</b> ${v.label.toLowerCase()} among residents, from ${yearLabelPhrase()}. Dot size ∝ √(occupants). Click a value above (or "Color: one value" below) to switch to a 0–100% gradient for just that value.</div>`;
+      <div class="lgNote">Each dot is colored by its <b>most common</b> ${v.label.toLowerCase()} among residents, from ${yearLabelPhrase()}. Dot size ∝ √(occupants).${dotModePhrase()} Click a value above (or "Color: one value" below) to switch to a 0–100% gradient for just that value.</div>`;
     return;
   }
   if(!value) return;
@@ -269,7 +312,7 @@ function renderLegend(){
     <div class="lgGrad" style="background:linear-gradient(to right, #f2e9d8, #8c3b2e);"></div>
     <div class="lgEnds"><span>0%</span><span>100%</span></div>
     <div class="lgSwatchRow"><span class="lgSwatch" style="background:#999"></span>No census match</div>
-    <div class="lgNote">Shaded by ${yearLabelPhrase()}. Dot size ∝ √(occupants) — a bigger dot had more residents, not just higher %. Click a single address to see it explode into one dot per resident. Change the variable/value below — the map, and every chart in both panels, update together.</div>`;
+    <div class="lgNote">Shaded by ${yearLabelPhrase()}. Dot size ∝ √(occupants) — a bigger dot had more residents, not just higher %.${dotModePhrase()} Click a single address to see it explode into one dot per resident. Change the variable/value below — the map, and every chart in both panels, update together.</div>`;
 }
 
 function onVariableChanged(){
@@ -277,6 +320,18 @@ function onVariableChanged(){
 }
 
 function renderControls(){
+  const dRow = document.getElementById('detailRow');
+  const dotOpts = [['address','Individual addresses'],['block','Block faces (aggregate)']];
+  dRow.innerHTML = '<span class="stat" style="align-self:center;">Map detail:</span>' +
+    dotOpts.map(([k,label])=>`<button data-dot="${k}" class="${dotMode===k?'active':''}">${label}</button>`).join('');
+  dRow.querySelectorAll('button[data-dot]').forEach(b=>{
+    b.onclick = ()=>{
+      dotMode = b.getAttribute('data-dot');
+      selected = []; explodedAddr = null; cancelDrawing();
+      renderControls(); buildMarkers(); renderSelection(); renderExplode(); renderLegend();
+    };
+  });
+
   const yRow = document.getElementById('yearRow');
   const yearOpts = [['latest','Latest on record'], ...YEARS.map(y=>[y,y])];
   yRow.innerHTML = '<span class="stat" style="align-self:center;">Census year on map:</span>' +
@@ -620,6 +675,17 @@ function renderNeighborhood(){
 
 function groupKeyFor(a){ return mode==='block' ? (a.sheet+'|'+a.block_id) : null; }
 
+// Clicking an aggregate (block-face) dot in dotMode='block' always selects
+// the whole face — there's only one dot per face, so there's no separate
+// single-building click to distinguish, and no explode (a face's residents
+// are too many to ring around one point legibly).
+function selectGroup(group){
+  selected = group.addrs;
+  explodedAddr = null;
+  renderSelection();
+  renderExplode();
+}
+
 function selectAddress(a, additive){
   if(mode==='block'){
     const key = groupKeyFor(a);
@@ -664,11 +730,52 @@ function renderExplode(){
 }
 
 function redrawMarkers(){
-  addrMarkers.forEach(m=>{
-    const d = yearDataFor(m._addr);
-    const n = (d && d.residents) ? d.residents.length : 0;
-    m.setStyle({fillColor: colorFor(m._addr), radius: sizeForCount(n)});
-  });
+  const v = VARIABLES.find(x=>x.k===variable);
+  if(dotMode==='block'){
+    addrMarkers.forEach(m=>{
+      const residents = residentsForGroup(m._group);
+      m.setStyle({fillColor: colorForResidents(residents, v), radius: sizeForCount(residents.length)});
+    });
+  } else {
+    addrMarkers.forEach(m=>{
+      const d = yearDataFor(m._addr);
+      const n = (d && d.residents) ? d.residents.length : 0;
+      m.setStyle({fillColor: colorFor(m._addr), radius: sizeForCount(n)});
+    });
+  }
+}
+
+// Rebuilds the dot layer from scratch — needed when dotMode changes (address
+// vs. block-face aggregate are different sets of markers entirely), and
+// called once at map init. A plain color/size refresh (variable, value,
+// year, colorMode) uses redrawMarkers() instead, which is much cheaper.
+function buildMarkers(){
+  if(!markerLayerObj) return;
+  markerLayerObj.clearLayers();
+  addrMarkers = [];
+  const v = VARIABLES.find(x=>x.k===variable);
+  if(dotMode==='block'){
+    blockGroups().forEach(g=>{
+      const residents = residentsForGroup(g);
+      const r = sizeForCount(residents.length);
+      const m = L.circleMarker(g.center, {radius:r, weight:1, opacity:0.7, color:'#2a241c', fillColor: colorForResidents(residents, v), fillOpacity:0.85});
+      m._group = g;
+      m.on('click', (e)=>{ L.DomEvent.stopPropagation(e); selectGroup(g); });
+      m.addTo(markerLayerObj);
+      addrMarkers.push(m);
+    });
+  } else {
+    DATA.addresses.forEach(a=>{
+      if(!a.latlon) return;
+      const nResidents = (yearDataFor(a) || {}).residents?.length || 0;
+      const r = sizeForCount(nResidents);
+      const m = L.circleMarker(a.latlon, {radius:r, weight:1, opacity:0.55, color:'#2a241c', fillColor:colorFor(a), fillOpacity:0.85});
+      m._addr = a;
+      m.on('click', (e)=>{ L.DomEvent.stopPropagation(e); selectAddress(a); });
+      m.addTo(markerLayerObj);
+      addrMarkers.push(m);
+    });
+  }
 }
 
 function initMap(){
@@ -718,17 +825,18 @@ function initMap(){
     overlayLayer.eachLayer(l=>l.setOpacity(v));
   });
 
-  const markerLayer = L.layerGroup().addTo(map);
-  DATA.addresses.forEach(a=>{
-    if(!a.latlon) return;
-    const nResidents = (yearDataFor(a) || {}).residents?.length || 0;
-    const r = sizeForCount(nResidents);
-    const m = L.circleMarker(a.latlon, {radius:r, weight:1, opacity:0.55, color:'#2a241c', fillColor:colorFor(a), fillOpacity:0.85});
-    m._addr = a;
-    m.on('click', (e)=>{ L.DomEvent.stopPropagation(e); selectAddress(a); });
-    m.addTo(markerLayer);
-    addrMarkers.push(m);
-  });
+  markerLayerObj = L.layerGroup().addTo(map);
+  buildMarkers();
+
+  // Official city neighborhood-boundary polygon (Cincinnati CAGIS
+  // Neighborhoods layer, DIS_NAME='OVER-THE-RHINE'), for spatial context —
+  // where the data stops being "Over-the-Rhine" by the city's own definition.
+  fetch('otr_neighborhood_boundary.geojson').then(r=>r.json()).then(geo=>{
+    const boundaryLayer = L.geoJSON(geo, {
+      style: {color:'#8c3b2e', weight:2.5, fill:false, dashArray:'7,5', opacity:0.9}
+    }).addTo(map);
+    boundaryLayer.bindTooltip('Over-the-Rhine — official city neighborhood boundary (CAGIS)', {sticky:true});
+  }).catch(e=>console.error('boundary load failed', e));
 
   explodeLayer = L.layerGroup().addTo(map);
   map.on('moveend zoomend', renderExplode);
