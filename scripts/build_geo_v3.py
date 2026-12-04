@@ -7,8 +7,8 @@ from geo_lib import summarize, YEARS, affine_latlon, invert_affine
 
 OTR_DIR = "/home/claude/otr"
 
-addr_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_addresses_15sheets.csv")))
-ipums_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_ipums_all_years_15sheets.csv")))
+addr_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_addresses_17sheets.csv")))
+ipums_rows = list(csv.DictReader(open(f"{OTR_DIR}/data/otr_ipums_all_years_17sheets.csv")))
 
 by_addr_year = defaultdict(list)
 for r in ipums_rows:
@@ -35,6 +35,8 @@ old_sheets = {
     "vol025_sheet149.jpg": {"w":1652,"h":1949,"code":"149a"},
     "vol025_sheet150.jpg": {"w":1641,"h":1949,"code":"150a"},
     "vol025_sheet151.jpg": {"w":1652,"h":1949,"code":"151a"},
+    "vol025_sheet152.jpg": {"w":1641,"h":1949,"code":"152a"},
+    "vol025_sheet153.jpg": {"w":1652,"h":1949,"code":"153a"},
 }
 
 # full-sheet-px -> piece-local-px affine matrices (recovered via ORB feature
@@ -74,6 +76,14 @@ FULL_TO_PIECE_PX = {
                              [-0.00042524740012316086, 1.3439966719411103, 232.9861353267098]],
     "vol025_sheet151.jpg": [[1.3088102370682633, 0.0002437445695652624, 151.8881716191393],
                              [-0.0002437445695652624, 1.3088102370682633, 264.625111017527]],
+    # 152/153 recovered the same way this session (1039/1085 and 1344/1457
+    # RANSAC inliers respectively), and verified by confirming every one of
+    # each sheet's real address anchors (281/281, 271/271) remaps inside its
+    # own piece PNG bounds.
+    "vol025_sheet152.jpg": [[1.3047499337720356, 0.00019166764220786238, 429.1460228101767],
+                             [-0.00019166764220786238, 1.3047499337720356, 271.92316304755474]],
+    "vol025_sheet153.jpg": [[1.4461244386791066, 0.00041682836917024125, 234.18656970072036],
+                             [-0.00041682836917024125, 1.4461244386791066, 218.06209482824553]],
 }
 FULL_TO_PIECE_PX_INV = {k: invert_affine(v) for k,v in FULL_TO_PIECE_PX.items()}
 
