@@ -300,7 +300,7 @@ function yearLabelPhrase(){
 }
 
 function dotModePhrase(){
-  return dotMode==='block' ? ' Each shape is a real Census city block (all its anchored addresses pooled) — the actual block boundary (U.S. Census Bureau TIGERweb), not a buffered approximation.' : '';
+  return dotMode==='block' ? ' Each shape is a real city block (all its anchored addresses pooled) — bounded by the actual street network (U.S. Census Bureau TIGERweb road centerlines) and set back to the property line by the width of each street.' : '';
 }
 
 function renderLegend(){
