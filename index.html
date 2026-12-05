@@ -273,19 +273,22 @@ function blockGroups(){
 // the order they were anchored/interpolated, already spatially sequential —
 // verified against the data), but we have no traced lot/building depth. So
 // the "polygon" for a block face is an approximation: buffer that frontage
-// line into a thin ribbon (turf.js, ~15ft either side — a modest rowhouse
-// lot depth for this era/neighborhood), rather than true parcel footprints.
-// Cached on the group the first time it's built, since buffering isn't free.
+// line into a solid slab approximating the whole block face (turf.js,
+// ~60ft either side of the frontage line — a full rowhouse lot depth for
+// this era/neighborhood, not just a strip along the street wall), rather
+// than true parcel footprints. Cached on the group the first time it's
+// built, since buffering isn't free.
+const BLOCK_BUFFER_FT = 60;
 function blockPolygon(group){
   if(group.polygon) return group.polygon;
   const coords = group.addrs.map(a=>a.latlon).filter(Boolean);
   try {
     if(coords.length < 2){
       const pt = turf.point([coords[0][1], coords[0][0]]);
-      group.polygon = turf.buffer(pt, 20, {units:'feet'});
+      group.polygon = turf.buffer(pt, BLOCK_BUFFER_FT, {units:'feet'});
     } else {
       const line = turf.lineString(coords.map(([lat,lon])=>[lon,lat]));
-      group.polygon = turf.buffer(line, 15, {units:'feet'});
+      group.polygon = turf.buffer(line, BLOCK_BUFFER_FT, {units:'feet', steps:4});
     }
   } catch(err){
     console.error('block polygon failed for', group.key, err);
@@ -310,7 +313,7 @@ function yearLabelPhrase(){
 }
 
 function dotModePhrase(){
-  return dotMode==='block' ? ' Each shape is one block face (all its addresses pooled) — the street frontage buffered to an approximate lot depth, not traced building footprints.' : '';
+  return dotMode==='block' ? ' Each shape is one block face (all its addresses pooled) — the street frontage buffered out to a full lot depth on both sides, approximating the whole block face, not traced building footprints.' : '';
 }
 
 function renderLegend(){
