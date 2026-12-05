@@ -140,3 +140,10 @@ out = {"years": YEARS, "sheets": sheets_out, "addresses": out_addresses}
 json.dump(out, open(f"{OTR_DIR}/otr_geo_data.json", "w"))
 n_with_census = sum(1 for a in out_addresses if 'census_by_year' in a)
 print(f"{len(out_addresses)} addresses, {n_with_census} with census data, {len(sheets_out)} sheets")
+
+# Re-tag every address with its containing real Census block (for the
+# "Block faces (choropleth)" map mode) and refresh the set of block
+# polygons actually in use. Must run after the addresses above are
+# (re)written, since it reads otr_geo_data.json back in and adds to it.
+import subprocess
+subprocess.run(["python3", f"{OTR_DIR}/scripts/build_census_blocks.py"], check=True)
