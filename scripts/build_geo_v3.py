@@ -146,4 +146,4 @@ print(f"{len(out_addresses)} addresses, {n_with_census} with census data, {len(s
 # polygons actually in use. Must run after the addresses above are
 # (re)written, since it reads otr_geo_data.json back in and adds to it.
 import subprocess
-subprocess.run(["python3", f"{OTR_DIR}/scripts/build_street_blocks.py"], check=True)
+subprocess.run(["python3", f"{OTR_DIR}/scripts/build_sanborn_blocks.py"], check=True)
