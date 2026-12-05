@@ -30,7 +30,7 @@ Output: adds two things to otr_geo_data.json
     shrunk off the street centerlines
 """
 import json, math
-from shapely.geometry import shape, Point, mapping
+from shapely.geometry import shape, Point, mapping, MultiPolygon
 from shapely.ops import transform as shp_transform
 
 OTR_DIR = "/home/claude/otr"
@@ -39,6 +39,16 @@ R_EARTH = 6371000.0
 # OTR's rowhouse blocks included - pulls the TIGER centerline-to-centerline
 # polygon back to roughly the property/building-footprint line.
 SHRINK_M = 9.0
+# A handful of real TIGER "blocks" here aren't rowhouse blocks at all - a
+# few matched addresses sit right at the edge of one of the huge, many-
+# vertex blocks that TIGER draws around the Central Parkway/highway
+# frontage. A default *round* buffer join turns every little zigzag in
+# those into its own small arc, which reads as a chain of circles rather
+# than a city block. mitre keeps real corners sharp instead of rounding
+# them off; the small mitre_limit keeps a mitre join from spiking out on a
+# very acute angle (falls back toward a bevel there).
+JOIN_STYLE_MITRE = 2
+MITRE_LIMIT = 2.0
 
 def local_proj(lon0, lat0):
     coslat = math.cos(math.radians(lat0))
@@ -52,17 +62,28 @@ def local_proj(lon0, lat0):
         return (lon, lat)
     return fwd, inv
 
+def largest_part(geom):
+    """A block that's genuinely split (by a highway, a river) can come
+    back as a MultiPolygon after buffering; keep only the dominant piece
+    so one block never renders as several disconnected blobs."""
+    if isinstance(geom, MultiPolygon) and len(geom.geoms) > 1:
+        return max(geom.geoms, key=lambda g: g.area)
+    return geom
+
 def shrink_polygon(geom):
     """Negative-buffer geom (lon/lat shapely geometry) by SHRINK_M meters,
     falling back to a smaller shrink (or the original) if it collapses a
     narrow block to nothing."""
     c = geom.centroid
     fwd, inv = local_proj(c.x, c.y)
-    projected = shp_transform(fwd, geom)
+    # Light simplify first: drops sub-meter jaggedness in the source TIGER
+    # geometry that's noise, not real block-face detail, without touching
+    # its actual corners/curves.
+    projected = shp_transform(fwd, geom).simplify(1.5, preserve_topology=True)
     for dist in (SHRINK_M, SHRINK_M/2, 0):
-        shrunk = projected.buffer(-dist) if dist else projected
+        shrunk = projected.buffer(-dist, join_style=JOIN_STYLE_MITRE, mitre_limit=MITRE_LIMIT) if dist else projected
         if not shrunk.is_empty and shrunk.area > 0:
-            return shp_transform(inv, shrunk)
+            return shp_transform(inv, largest_part(shrunk))
     return geom
 
 d = json.load(open(f"{OTR_DIR}/otr_geo_data.json"))
