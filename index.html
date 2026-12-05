@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="leaflet.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-imageoverlay-rotated@0.2.1/Leaflet.ImageOverlay.Rotated.js"></script>
+<script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
 <style>
   :root{ --bg:#faf7f2; --panel:#fff; --ink:#2a241c; --muted:#8a7f6e; --line:#e4ddce; --accent:#8c3b2e; }
   @media (prefers-color-scheme: dark){
@@ -268,6 +269,31 @@ function blockGroups(){
   return BLOCK_GROUPS;
 }
 
+// A block face's address points run along the actual street frontage (in
+// the order they were anchored/interpolated, already spatially sequential —
+// verified against the data), but we have no traced lot/building depth. So
+// the "polygon" for a block face is an approximation: buffer that frontage
+// line into a thin ribbon (turf.js, ~15ft either side — a modest rowhouse
+// lot depth for this era/neighborhood), rather than true parcel footprints.
+// Cached on the group the first time it's built, since buffering isn't free.
+function blockPolygon(group){
+  if(group.polygon) return group.polygon;
+  const coords = group.addrs.map(a=>a.latlon).filter(Boolean);
+  try {
+    if(coords.length < 2){
+      const pt = turf.point([coords[0][1], coords[0][0]]);
+      group.polygon = turf.buffer(pt, 20, {units:'feet'});
+    } else {
+      const line = turf.lineString(coords.map(([lat,lon])=>[lon,lat]));
+      group.polygon = turf.buffer(line, 15, {units:'feet'});
+    }
+  } catch(err){
+    console.error('block polygon failed for', group.key, err);
+    group.polygon = null;
+  }
+  return group.polygon;
+}
+
 function residentsForGroup(group){
   let residents = [];
   group.addrs.forEach(a=>{
@@ -284,7 +310,7 @@ function yearLabelPhrase(){
 }
 
 function dotModePhrase(){
-  return dotMode==='block' ? ' Each dot is one block face (all its addresses pooled), not one address.' : '';
+  return dotMode==='block' ? ' Each shape is one block face (all its addresses pooled) — the street frontage buffered to an approximate lot depth, not traced building footprints.' : '';
 }
 
 function renderLegend(){
@@ -304,7 +330,7 @@ function renderLegend(){
     el.innerHTML = `<div class="lgTitle">${v.label} <span style="font-weight:400;">— all values</span></div>
       ${rows}
       <div class="lgSwatchRow"><span class="lgSwatch" style="background:#999"></span>No census match</div>
-      <div class="lgNote">Each dot is colored by its <b>most common</b> ${v.label.toLowerCase()} among residents, from ${yearLabelPhrase()}. Dot size ∝ √(occupants).${dotModePhrase()} Click a value above (or "Color: one value" below) to switch to a 0–100% gradient for just that value.</div>`;
+      <div class="lgNote">Each ${dotMode==='block'?'shape':'dot'} is colored by its <b>most common</b> ${v.label.toLowerCase()} among residents, from ${yearLabelPhrase()}.${dotMode==='block'?'':' Dot size ∝ √(occupants).'}${dotModePhrase()} Click a value above (or "Color: one value" below) to switch to a 0–100% gradient for just that value.</div>`;
     return;
   }
   if(!value) return;
@@ -312,7 +338,7 @@ function renderLegend(){
     <div class="lgGrad" style="background:linear-gradient(to right, #f2e9d8, #8c3b2e);"></div>
     <div class="lgEnds"><span>0%</span><span>100%</span></div>
     <div class="lgSwatchRow"><span class="lgSwatch" style="background:#999"></span>No census match</div>
-    <div class="lgNote">Shaded by ${yearLabelPhrase()}. Dot size ∝ √(occupants) — a bigger dot had more residents, not just higher %.${dotModePhrase()} Click a single address to see it explode into one dot per resident. Change the variable/value below — the map, and every chart in both panels, update together.</div>`;
+    <div class="lgNote">Shaded by ${yearLabelPhrase()}.${dotMode==='block'?'':' Dot size ∝ √(occupants) — a bigger dot had more residents, not just higher %.'}${dotModePhrase()}${dotMode==='block'?'':' Click a single address to see it explode into one dot per resident.'} Change the variable/value below — the map, and every chart in both panels, update together.</div>`;
 }
 
 function onVariableChanged(){
@@ -321,7 +347,7 @@ function onVariableChanged(){
 
 function renderControls(){
   const dRow = document.getElementById('detailRow');
-  const dotOpts = [['address','Individual addresses'],['block','Block faces (aggregate)']];
+  const dotOpts = [['address','Individual addresses'],['block','Block faces (choropleth)']];
   dRow.innerHTML = '<span class="stat" style="align-self:center;">Map detail:</span>' +
     dotOpts.map(([k,label])=>`<button data-dot="${k}" class="${dotMode===k?'active':''}">${label}</button>`).join('');
   dRow.querySelectorAll('button[data-dot]').forEach(b=>{
@@ -732,9 +758,11 @@ function renderExplode(){
 function redrawMarkers(){
   const v = VARIABLES.find(x=>x.k===variable);
   if(dotMode==='block'){
+    // polygons: no size encoding (the shape's own area already is the
+    // encoding) — just refresh fill color.
     addrMarkers.forEach(m=>{
       const residents = residentsForGroup(m._group);
-      m.setStyle({fillColor: colorForResidents(residents, v), radius: sizeForCount(residents.length)});
+      m.setStyle({fillColor: colorForResidents(residents, v)});
     });
   } else {
     addrMarkers.forEach(m=>{
@@ -756,9 +784,12 @@ function buildMarkers(){
   const v = VARIABLES.find(x=>x.k===variable);
   if(dotMode==='block'){
     blockGroups().forEach(g=>{
+      const poly = blockPolygon(g);
+      if(!poly) return;
       const residents = residentsForGroup(g);
-      const r = sizeForCount(residents.length);
-      const m = L.circleMarker(g.center, {radius:r, weight:1, opacity:0.7, color:'#2a241c', fillColor: colorForResidents(residents, v), fillOpacity:0.85});
+      const m = L.geoJSON(poly, {style:{
+        fillColor: colorForResidents(residents, v), fillOpacity:0.8, color:'#2a241c', weight:1, opacity:0.6
+      }});
       m._group = g;
       m.on('click', (e)=>{ L.DomEvent.stopPropagation(e); selectGroup(g); });
       m.addTo(markerLayerObj);
