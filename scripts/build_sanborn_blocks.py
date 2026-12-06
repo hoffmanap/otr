@@ -44,9 +44,15 @@ d = json.load(open(f"{OTR_DIR}/otr_geo_data.json"))
 CLEAR = []   # (inverse-affine, W, H, mpp, clearance-in-metres raster) per sheet
 
 def sheet_blobs(sheet):
-    im = cv2.imread(f"{OTR_DIR}/{sheet['img']}")
-    if im is None:
+    raw = cv2.imread(f"{OTR_DIR}/{sheet['img']}", cv2.IMREAD_UNCHANGED)
+    if raw is None:
         return []
+    if raw.ndim == 3 and raw.shape[2] == 4:      # trimmed scans carry alpha: paint the transparent part paper-coloured
+        opaque = raw[..., 3] > 128
+        im = raw[..., :3].copy()
+        im[~opaque] = np.median(im[opaque], axis=0).astype(np.uint8) if opaque.any() else 200
+    else:
+        im = raw
     H, W = im.shape[:2]
     tl = np.array(fwd(sheet['topleft'][1], sheet['topleft'][0]))
     tr = np.array(fwd(sheet['topright'][1], sheet['topright'][0]))
