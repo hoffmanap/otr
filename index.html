@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="leaflet.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-imageoverlay-rotated@0.2.1/Leaflet.ImageOverlay.Rotated.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
+<script src="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
 <style>
   :root{ --bg:#faf7f2; --panel:#fff; --ink:#2a241c; --muted:#8a7f6e; --line:#e4ddce; --accent:#8c3b2e; }
   @media (prefers-color-scheme: dark){
@@ -340,6 +342,7 @@ function renderControls(){
   const dotOpts = [['address','Individual addresses'],['block','City blocks (choropleth)']];
   dRow.innerHTML = '<span class="stat" style="align-self:center;">Map detail:</span>' +
     dotOpts.map(([k,label])=>`<button data-dot="${k}" class="${dotMode===k?'active':''}">${label}</button>`).join('');
+  renderEditButtons(dRow);
   dRow.querySelectorAll('button[data-dot]').forEach(b=>{
     b.onclick = ()=>{
       dotMode = b.getAttribute('data-dot');
@@ -920,12 +923,214 @@ function finishShape(){
   renderHint();
 }
 
+// ===================== Block shape editor =====================
+// Lets the owner (or any contributor) fix the auto-traced city-block outlines
+// by hand. Auto blocks are DATA.census_blocks; hand edits live in the artifact
+// database (collection "block_edits", one doc per block id) so they persist
+// across sessions and Claude can read them back.
+//   doc: {geojson: '<Polygon|MultiPolygon geometry as JSON text>', deleted: bool, updated: ISO}
+let AUTO_BLOCKS = null;       // pristine copy of the auto-traced blocks
+let editDb = null;            // db namespace (null when unavailable)
+let editing = false;
+let editGroup = null;         // L.featureGroup of editable polygons
+let editRefLayer = null;      // reference dots (assigned = grey, unassigned = red)
+let savedJson = {};           // id -> last geometry JSON known to be in the db ('' = deleted)
+let editSaveTimer = null;
+let editQueue = Promise.resolve();
+let editStatus = '';
+
+function setEditStatus(t){ editStatus = t; const el = document.getElementById('editStatus'); if(el) el.textContent = t; }
+
+function ringContains(ring, x, y){
+  let inside = false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const xi=ring[i][0], yi=ring[i][1], xj=ring[j][0], yj=ring[j][1];
+    if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) inside = !inside;
+  }
+  return inside;
+}
+function polysOf(geom){ return geom.type==='Polygon' ? [geom.coordinates] : geom.coordinates; }
+function ringArea(r){ let s=0; for(let i=0,j=r.length-1;i<r.length;j=i++) s += (r[j][0]+r[i][0])*(r[j][1]-r[i][1]); return Math.abs(s/2); }
+function distToRingM(ring, lon, lat){
+  const kx = 111320*Math.cos(lat*Math.PI/180), ky = 110540;
+  let best = Infinity;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const ax=(ring[j][0]-lon)*kx, ay=(ring[j][1]-lat)*ky, bx=(ring[i][0]-lon)*kx, by=(ring[i][1]-lat)*ky;
+    const dx=bx-ax, dy=by-ay, L2=dx*dx+dy*dy;
+    let t = L2 ? Math.max(0, Math.min(1, -(ax*dx+ay*dy)/L2)) : 0;
+    best = Math.min(best, Math.hypot(ax+t*dx, ay+t*dy));
+  }
+  return best;
+}
+// Re-derives a.census_block for every address from the CURRENT block shapes:
+// the smallest block containing the point, else the nearest within 14 m.
+function reassignBlocks(){
+  const blocks = Object.entries(DATA.census_blocks).map(([id,g])=>{
+    const polys = polysOf(g);
+    let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9, area=0;
+    polys.forEach(p=>{ p[0].forEach(([x,y])=>{minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y);}); area+=ringArea(p[0]); });
+    return {id, polys, minx,miny,maxx,maxy, area};
+  });
+  let un = 0;
+  DATA.addresses.forEach(a=>{
+    if(!a.latlon) return;
+    const lat=a.latlon[0], lon=a.latlon[1];
+    let best=null;
+    blocks.forEach(b=>{
+      if(lon<b.minx||lon>b.maxx||lat<b.miny||lat>b.maxy) return;
+      if(b.polys.some(p=>ringContains(p[0],lon,lat)) && (!best||b.area<best.area)) best=b;
+    });
+    if(!best){
+      let bd=14;
+      blocks.forEach(b=>{
+        if(lon<b.minx-0.0003||lon>b.maxx+0.0003||lat<b.miny-0.0003||lat>b.maxy+0.0003) return;
+        b.polys.forEach(p=>{ const d=distToRingM(p[0],lon,lat); if(d<bd){bd=d;best=b;} });
+      });
+    }
+    if(best) a.census_block = best.id; else { delete a.census_block; un++; }
+  });
+  return un;
+}
+
+async function loadBlockEdits(){
+  AUTO_BLOCKS = JSON.parse(JSON.stringify(DATA.census_blocks || {}));
+  if(!(window.claude && claude.use)) return;
+  try{ editDb = await claude.use('db'); }catch(e){ editDb = null; }
+  if(!editDb) return;
+  try{
+    const snap = await editDb.collection('block_edits').get();
+    let n = 0;
+    snap.docs.forEach(d=>{
+      const v = d.data() || {};
+      if(v.deleted){ delete DATA.census_blocks[d.id]; savedJson[d.id] = ''; n++; }
+      else if(v.geojson){ try{ DATA.census_blocks[d.id] = JSON.parse(v.geojson); savedJson[d.id] = v.geojson; n++; }catch(e){} }
+    });
+    if(n){ reassignBlocks(); BLOCK_GROUPS = null; if(dotMode==='block') buildMarkers(); renderLegend(); }
+  }catch(e){ console.warn('block edits unavailable', e); }
+}
+
+const EDIT_STYLE = {color:'#d2481f', weight:2.5, fillColor:'#f2b66d', fillOpacity:0.22};
+function addEditable(id, geom){
+  const gj = L.geoJSON({type:'Feature', properties:{}, geometry:geom}, {style:EDIT_STYLE});
+  gj.eachLayer(l=>{ l._bid = id; wireEditLayer(l); editGroup.addLayer(l); });
+}
+function wireEditLayer(l){
+  l.on('pm:edit pm:dragend pm:vertexremoved pm:vertexadded pm:markerdragend pm:cut', scheduleEditSave);
+}
+function drawRefDots(){
+  editRefLayer.clearLayers();
+  DATA.addresses.forEach(a=>{
+    if(!a.latlon) return;
+    L.circleMarker(a.latlon, a.census_block
+      ? {radius:2, weight:0, fillColor:'#555', fillOpacity:0.55, interactive:false}
+      : {radius:3.5, weight:1, color:'#fff', fillColor:'#d00', fillOpacity:0.95, interactive:false}).addTo(editRefLayer);
+  });
+}
+function currentEditGeoms(){
+  const out = {};
+  editGroup.eachLayer(l=>{
+    if(!l._bid) l._bid = 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+    const g = l.toGeoJSON().geometry;
+    const rnd = c => Array.isArray(c[0]) ? c.map(rnd) : [+c[0].toFixed(7), +c[1].toFixed(7)];
+    g.coordinates = rnd(g.coordinates);
+    if(out[l._bid]){            // a cut can leave several pieces under one id: merge as MultiPolygon
+      const a = out[l._bid];
+      out[l._bid] = {type:'MultiPolygon', coordinates:[...polysOf(a), ...polysOf(g)]};
+    } else out[l._bid] = g;
+  });
+  return out;
+}
+function scheduleEditSave(){
+  setEditStatus('Unsaved changes…');
+  clearTimeout(editSaveTimer);
+  editSaveTimer = setTimeout(syncEdits, 900);
+}
+function syncEdits(){
+  if(!editGroup) return;
+  const geoms = currentEditGeoms();
+  DATA.census_blocks = geoms;
+  const un = reassignBlocks();
+  drawRefDots();
+  const writes = [];
+  Object.entries(geoms).forEach(([id,g])=>{ const j = JSON.stringify(g); if(savedJson[id] !== j) writes.push([id, {geojson:j, deleted:false, updated:new Date().toISOString()}, j]); });
+  Object.keys(savedJson).forEach(id=>{ if(!geoms[id] && savedJson[id] !== '') writes.push([id, {geojson:'', deleted:true, updated:new Date().toISOString()}, '']); });
+  // blocks that exist only in the auto set and were removed from the editor
+  Object.keys(AUTO_BLOCKS).forEach(id=>{ if(!geoms[id] && savedJson[id] === undefined) writes.push([id, {geojson:'', deleted:true, updated:new Date().toISOString()}, '']); });
+  if(!editDb){ setEditStatus(`Edits are NOT being saved (database unavailable or read-only). ${un} addresses outside any block.`); return; }
+  if(!writes.length){ setEditStatus(`All edits saved. ${un} addresses outside any block (red dots).`); return; }
+  setEditStatus('Saving…');
+  editQueue = editQueue.then(async ()=>{
+    try{
+      for(const [id,data,j] of writes){ await editDb.doc('block_edits/'+id).set(data); savedJson[id] = j; }
+      setEditStatus(`Saved ${writes.length} block${writes.length>1?'s':''}. ${un} addresses outside any block (red dots).`);
+    }catch(e){ setEditStatus('Could not save: ' + ((e&&e.message)||e) + ' (you may have view-only access)'); }
+  });
+}
+
+function enterEditMode(){
+  editing = true;
+  if(markerLayerObj) mapObj.removeLayer(markerLayerObj);
+  editGroup = L.featureGroup().addTo(mapObj);
+  editRefLayer = L.layerGroup().addTo(mapObj);
+  Object.entries(DATA.census_blocks).forEach(([id,g])=>addEditable(id,g));
+  reassignBlocks(); drawRefDots();
+  if(mapObj.pm){
+    mapObj.pm.addControls({position:'topleft', drawMarker:false, drawCircleMarker:false, drawPolyline:false, drawCircle:false, drawText:false,
+      drawRectangle:true, drawPolygon:true, editMode:true, dragMode:true, cutPolygon:true, removalMode:true, rotateMode:false});
+    mapObj.pm.setGlobalOptions({snappable:true, snapDistance:14, allowSelfIntersection:false, pathOptions:EDIT_STYLE});
+    mapObj.on('pm:create', onPmCreate);
+    mapObj.on('pm:remove', scheduleEditSave);
+    mapObj.on('pm:cut', ()=>setTimeout(scheduleEditSave, 50));
+  } else setEditStatus('Editor library failed to load.');
+  setEditStatus(editDb ? 'Editing. Use the toolbar (top-left): draw, edit corners, drag, cut, delete. Red dots = addresses outside every block.' : 'Editing — but edits will NOT be saved here (no database access).');
+  renderControls();
+}
+function onPmCreate(e){
+  const l = e.layer; mapObj.removeLayer(l);
+  const gj = l.toGeoJSON().geometry;
+  addEditable('u_' + Date.now().toString(36) + Math.random().toString(36).slice(2,5), gj);
+  scheduleEditSave();
+}
+function exitEditMode(){
+  clearTimeout(editSaveTimer); syncEdits();
+  editing = false;
+  if(mapObj.pm){ mapObj.pm.removeControls(); mapObj.pm.disableDraw(); mapObj.pm.disableGlobalEditMode(); mapObj.off('pm:create', onPmCreate); mapObj.off('pm:remove', scheduleEditSave); }
+  mapObj.removeLayer(editGroup); mapObj.removeLayer(editRefLayer); editGroup = null;
+  markerLayerObj.addTo(mapObj);
+  BLOCK_GROUPS = null; dotMode = 'block';
+  selected = []; explodedAddr = null;
+  buildMarkers(); renderControls(); renderLegend(); renderSelection(); renderExplode();
+}
+let resetArmed = false;
+async function resetAllEdits(){
+  if(!resetArmed){ resetArmed = true; setEditStatus('Click “Reset all edits” again to discard every hand edit and go back to the auto-traced blocks.'); setTimeout(()=>{resetArmed=false;}, 6000); return; }
+  resetArmed = false;
+  DATA.census_blocks = JSON.parse(JSON.stringify(AUTO_BLOCKS));
+  if(editDb){ try{ const snap = await editDb.collection('block_edits').get(); for(const d of snap.docs) await editDb.doc('block_edits/'+d.id).delete(); }catch(e){ console.warn('reset failed', e); } }
+  savedJson = {};
+  editGroup.clearLayers(); Object.entries(DATA.census_blocks).forEach(([id,g])=>addEditable(id,g));
+  reassignBlocks(); drawRefDots(); setEditStatus('Reset to the auto-traced blocks.');
+}
+function renderEditButtons(row){
+  const b = document.createElement('button');
+  b.textContent = editing ? 'Done editing blocks' : 'Edit block shapes';
+  b.className = editing ? 'active' : '';
+  b.onclick = ()=> editing ? exitEditMode() : enterEditMode();
+  row.appendChild(b);
+  if(editing){
+    const r = document.createElement('button'); r.textContent = 'Reset all edits'; r.onclick = resetAllEdits; row.appendChild(r);
+    const s = document.createElement('div'); s.id='editStatus'; s.className='stat'; s.style.cssText='width:100%;margin-top:4px;'; s.textContent = editStatus; row.appendChild(s);
+  }
+}
+// ===================== end block shape editor =====================
+
 fetch('otr_geo_data.json').then(r=>r.json()).then(d=>{
   DATA = d;
   collectVariableValues();
   renderControls();
   renderNeighborhood();
   initMap();
+  loadBlockEdits();
   renderLegend();
   document.getElementById('clearBtn').onclick = ()=>{ selected=[]; explodedAddr=null; cancelDrawing(); renderSelection(); renderExplode(); };
   document.getElementById('finishShapeBtn').onclick = finishShape;
