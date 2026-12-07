@@ -856,12 +856,38 @@ function initMap(){
   // Official city neighborhood-boundary polygon (Cincinnati CAGIS
   // Neighborhoods layer, DIS_NAME='OVER-THE-RHINE'), for spatial context —
   // where the data stops being "Over-the-Rhine" by the city's own definition.
-  fetch('otr_neighborhood_boundary.geojson').then(r=>r.json()).then(geo=>{
-    const boundaryLayer = L.geoJSON(geo, {
-      style: {color:'#8c3b2e', weight:2.5, fill:false, dashArray:'7,5', opacity:0.9}
-    }).addTo(map);
-    boundaryLayer.bindTooltip('Over-the-Rhine — official city neighborhood boundary (CAGIS)', {sticky:true});
-  }).catch(e=>console.error('boundary load failed', e));
+  // Two boundary overlays, switchable from the control at the top-left of the map:
+  //  - Current OTR: the City of Cincinnati neighborhood polygon (modern definition)
+  //  - Study area: outline of where this atlas actually has mapped addresses (Sanborn + census)
+  const BOUNDARIES = {
+    current: {url:'otr_neighborhood_boundary.geojson', style:{color:'#8c3b2e', weight:2.5, fill:false, dashArray:'7,5', opacity:0.9},
+              tip:'Current Over-the-Rhine — City of Cincinnati neighborhood boundary (CAGIS)'},
+    study:   {url:'otr_study_area.geojson', style:{color:'#1f5f8b', weight:2.5, fill:false, dashArray:'2,6', opacity:0.95},
+              tip:'Study area — extent of the addresses mapped in this atlas (historic Sanborn/census coverage)'}
+  };
+  Object.values(BOUNDARIES).forEach(B=>{
+    B.layer = L.layerGroup();
+    fetch(B.url).then(r=>r.json()).then(geo=>{ L.geoJSON(geo,{style:B.style}).bindTooltip(B.tip,{sticky:true}).addTo(B.layer); })
+      .catch(e=>console.error('boundary load failed', B.url, e));
+  });
+  const bCtl = L.control({position:'topright'});
+  bCtl.onAdd = ()=>{
+    const el = L.DomUtil.create('div','leaflet-bar');
+    el.style.cssText='background:#fff;padding:6px 9px;font:12px/1.5 system-ui,sans-serif;max-width:230px';
+    el.innerHTML = '<b>Boundary</b>'+
+      [['current','<span style="color:#8c3b2e">╌╌</span> Current OTR (City)'],['study','<span style="color:#1f5f8b">····</span> Study area (data extent)'],['both','Both'],['none','None']]
+      .map(([v,l])=>`<label style="display:block;cursor:pointer"><input type="radio" name="bsel" value="${v}"${v==='both'?' checked':''}> ${l}</label>`).join('');
+    L.DomEvent.disableClickPropagation(el);
+    el.addEventListener('change', e=>{
+      const v = e.target.value;
+      [['current',v==='current'||v==='both'],['study',v==='study'||v==='both']].forEach(([k,on])=>{
+        if(on) BOUNDARIES[k].layer.addTo(map); else map.removeLayer(BOUNDARIES[k].layer);
+      });
+    });
+    return el;
+  };
+  bCtl.addTo(map);
+  BOUNDARIES.current.layer.addTo(map); BOUNDARIES.study.layer.addTo(map);
 
   explodeLayer = L.layerGroup().addTo(map);
   map.on('moveend zoomend', renderExplode);
@@ -1009,6 +1035,7 @@ function reassignBlocks(){
 
 async function loadBlockEdits(){
   normalizeBlocks();
+  reassignBlocks();   // shapes are baked into otr_geo_data.json; re-derive each address's block from them
   AUTO_BLOCKS = JSON.parse(JSON.stringify(DATA.census_blocks || {}));
   if(!(window.claude && claude.use)) return;
   try{ editDb = await claude.use('db'); }catch(e){ editDb = null; }
@@ -1229,6 +1256,9 @@ fetch('otr_geo_data.json').then(r=>r.json()).then(d=>{
     `anchored, ${nCensus} of them matched to census records, across 17 sheets (101, 102, 103, 135, 136, 137, 141, 143, 145, 146, 147, ` +
     `148, 149, 150, 151, 152, 153) — those addresses are precisely remapped from the full sheet's pixel space into each one's own ` +
     `trimmed-piece georeference (recovered via feature matching between the full sheet scan and the piece image). ` +
+    `<b>1934 imagery:</b> the southwest gap (Central Ave to Vine, W Court to W 14th, incl. Washington Park) is filled with ` +
+    `Kent State University's 1934 Sanborn Vol. 1 sheets 51–56, 65 and 66 because the 1950 edition of that volume is not digitized; ` +
+    `they are georeferenced to the street grid and clipped at street centerlines, and carry no address data. ` +
     `Sheets 111, 140, 142, 144, 218, 219, 220 and 227 are now placed on the map too, but don't have address ` +
     `data yet — that still needs anchor data (address ↔ pixel-location lookups) to be collected for them. ` +
     `<b>Not yet in this extract:</b> educational attainment (never pulled — would need a further IPUMS extract with EDUC) ` +
