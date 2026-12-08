@@ -23,3 +23,20 @@ CLIP={
 65:[('Central Ave',N12,CH),('Elm St',N12,CH),(CH,'Central Ave','Elm St')],
 66:[('Elm St',N12,CH),('Vine St',N12,'W 13th St'),(N12,'Elm St','Vine St')],
 }
+
+N14,N15='W 14th St','W 15th St'
+SETS.update({
+79:[((322,1013),('Central Ave',N14)),((735,1013),('Central Pkwy',N14)),((322,617),('Central Ave',N15)),((735,617),('Central Pkwy',N15))],
+80:[((268,1000),('Central Pkwy',N14)),((705,1000),('Elm St',N14)),((268,600),('Central Pkwy',N15)),((705,600),('Elm St',N15))],
+81:[((295,1085),('Elm St',N14)),((708,1085),('Race St',N14)),((295,680),('Elm St',N15)),((710,680),('Race St',N15))],
+82:[((295,1085),('Race St',N14)),((700,1085),('Vine St',N14)),((295,680),('Race St',N15)),((700,680),('Vine St',N15))],
+})
+CLIP.update({
+79:[('Central Ave',N14,N15),('Central Pkwy',N14,N15),(N14,'Central Ave','Central Pkwy')],
+80:[('Central Pkwy',N14,N15),('Elm St',N14,N15),(N14,'Central Pkwy','Elm St')],
+81:[('Elm St',N14,N15),('Race St',N14,N15),(N14,'Elm St','Race St')],
+82:[('Race St',N14,N15),('Vine St',N14,N15),(N14,'Race St','Vine St')],
+})
+
+SETS[83]=[((108,758),('Central Ave','Wade St')),((505,758),('Central Pkwy','Wade St')),((925,758),('Elm St','Wade St')),((505,497),('Central Pkwy','W Liberty St')),((925,592),('Elm St','W Liberty St'))]
+CLIP[83]=[('Central Ave','Wade St','W Liberty St'),('Elm St','Wade St','W Liberty St'),('Wade St','Central Ave','Elm St',('Central Pkwy','W Liberty St')),('W Liberty St','Central Pkwy','Elm St',('Central Pkwy','Wade St'))]

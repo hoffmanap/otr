@@ -15,17 +15,21 @@ def build(n):
     z=c[0]*(uu-1j*vv)+c[1]; E=z.real; N=z.imag
     keep=(uu>14)&(uu<W-14)&(vv>14)&(vv<H-14)
     ctr=c[0]*complex(W/2,-H/2)+c[1]
-    for (st,c1,c2) in CLIP[n]:
+    for ent in CLIP[n]:
+        st,c1,c2=ent[:3]
         a,b=line(st,c1,c2); d=b-a
         cr=lambda x,y: d[0]*(y-a[1])-d[1]*(x-a[0])
-        keep&=np.sign(cr(E,N))==np.sign(cr(ctr.real,ctr.imag))
+        ref=m(*X(*ent[3])) if len(ent)>3 else np.array([ctr.real,ctr.imag])
+        keep&=np.sign(cr(E,N))==np.sign(cr(ref[0],ref[1]))
     a=np.where(keep,255,0).astype('uint8')
     rgba=out.convert('RGBA'); rgba.putalpha(Image.fromarray(a))
     p='geo/kent_%03d.webp'%n
     rgba.save('/home/claude/otr/'+p,quality=78)
     tl,tr,bl=corners(c,W,H)
     D['sheets']['k%03d'%n]={'img':p,'topleft':tl,'topright':tr,'bottomleft':bl}
-for n in SETS: build(n)
+for n in (SETS if len(sys.argv)<2 else [int(x) for x in sys.argv[1:]]): build(n)
+if len(sys.argv)>1:
+    json.dump(D,open('/home/claude/otr/otr_geo_data.json','w')); sys.exit()
 # sheet 101: clip at Vine, keep east
 import PIL
 s=D['sheets']['full_101']; im=Image.open('/home/claude/otr/sheet101.jpg').convert('RGBA'); w,h=im.size
