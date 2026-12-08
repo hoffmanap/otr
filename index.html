@@ -877,8 +877,11 @@ function initMap(){
     el.innerHTML = '<b>Boundary</b>'+
       [['current','<span style="color:#8c3b2e">╌╌</span> Current OTR (City)'],['study','<span style="color:#1f5f8b">····</span> Original OTR sheet set (coverage)'],['both','Both'],['none','None']]
       .map(([v,l])=>`<label style="display:block;cursor:pointer"><input type="radio" name="bsel" value="${v}"${v==='both'?' checked':''}> ${l}</label>`).join('');
+    el.insertAdjacentHTML('beforeend','<hr style="margin:6px 0"><label style="display:block;cursor:pointer"><input type="checkbox" id="limitChk" checked> <b>Only count addresses inside the current OTR boundary</b></label><div id="limitNote" style="color:#6b6458;font-size:11px"></div>');
+    setTimeout(()=>{ const c=document.getElementById('limitChk'); if(!c) return; c.checked=LIMIT_OTR; c.onchange=()=>{ LIMIT_OTR=c.checked; applyLimit(); }; const {n,k}=limitCounts(); document.getElementById('limitNote').textContent = LIMIT_OTR ? `Showing ${k} of ${n} addresses (${n-k} outside the boundary hidden)` : `Showing all ${n} addresses`; },0);
     L.DomEvent.disableClickPropagation(el);
     el.addEventListener('change', e=>{
+      if(e.target.type!=='radio') return;
       const v = e.target.value;
       [['current',v==='current'||v==='both'],['study',v==='study'||v==='both']].forEach(([k,on])=>{
         if(on) BOUNDARIES[k].layer.addTo(map); else map.removeLayer(BOUNDARIES[k].layer);
@@ -1013,7 +1016,7 @@ function reassignBlocks(){
     return {id, ring, minx,miny,maxx,maxy, area:ringArea(ring)};
   });
   let un = 0;
-  DATA.addresses.forEach(a=>{
+  (ALL_ADDRESSES||DATA.addresses).forEach(a=>{
     if(!a.latlon) return;
     const lat=a.latlon[0], lon=a.latlon[1];
     let best=null;
@@ -1238,8 +1241,43 @@ function renderEditButtons(row){
 // ===================== end block shape editor =====================
 
 
-fetch('otr_geo_data.json').then(r=>r.json()).then(d=>{
+// --- "Only addresses inside the current OTR boundary" filter -------------------------
+let LIMIT_OTR = true, OTR_RINGS = null, ALL_ADDRESSES = null;
+function inOtr(a){
+  if(!a.latlon || !OTR_RINGS) return true;
+  const y=a.latlon[0], x=a.latlon[1];
+  return OTR_RINGS.some(poly=>{
+    let inside=false;
+    poly.forEach((ring,k)=>{   // ring 0 = outer, others = holes
+      let c=false;
+      for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+        const [xi,yi]=ring[i],[xj,yj]=ring[j];
+        if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c;
+      }
+      if(c) inside = (k===0) ? true : false;
+    });
+    return inside;
+  });
+}
+function limitCounts(){ const n=ALL_ADDRESSES.length, k=ALL_ADDRESSES.filter(inOtr).length; return {n,k}; }
+function applyLimit(){
+  DATA.addresses = LIMIT_OTR ? ALL_ADDRESSES.filter(inOtr) : ALL_ADDRESSES;
+  BLOCK_GROUPS = null; selected = []; explodedAddr = null;
+  collectVariableValues();
+  renderControls(); renderNeighborhood(); buildMarkers(); renderSelection(); renderExplode(); renderLegend();
+  const el=document.getElementById('limitNote'); if(el){ const {n,k}=limitCounts(); el.textContent = LIMIT_OTR ? `Showing ${k} of ${n} addresses (${n-k} outside the boundary hidden)` : `Showing all ${n} addresses`; }
+}
+Promise.all([
+  fetch('otr_geo_data.json').then(r=>r.json()),
+  fetch('otr_neighborhood_boundary.geojson').then(r=>r.json()).catch(()=>null)
+]).then(([d,bgeo])=>{
   DATA = d;
+  ALL_ADDRESSES = d.addresses;
+  if(bgeo){
+    OTR_RINGS = [];
+    (bgeo.features||[bgeo]).forEach(f=>{ const g=f.geometry||f; if(g.type==='Polygon') OTR_RINGS.push(g.coordinates); else if(g.type==='MultiPolygon') g.coordinates.forEach(c=>OTR_RINGS.push(c)); });
+    DATA.addresses = ALL_ADDRESSES.filter(inOtr);
+  }
   collectVariableValues();
   renderControls();
   renderNeighborhood();
@@ -1252,8 +1290,8 @@ fetch('otr_geo_data.json').then(r=>r.json()).then(d=>{
   const nAddr = DATA.addresses.length, nCensus = DATA.addresses.filter(a=>a.census_by_year).length;
   document.getElementById('caveat').innerHTML =
     `<b>Status:</b> ${Object.keys(DATA.sheets).length} Sanborn sheet pieces placed on real geographic coordinates ` +
-    `(from hand-placed georeferencing, not pixel positions). ${nAddr} addresses are ` +
-    `anchored, ${nCensus} of them matched to census records, across 17 sheets (101, 102, 103, 135, 136, 137, 141, 143, 145, 146, 147, ` +
+    `(from hand-placed georeferencing, not pixel positions). ${ALL_ADDRESSES.length} addresses are ` +
+    `anchored (${nAddr} inside the current OTR boundary and counted while the boundary filter is on), ${nCensus} of those matched to census records, across 17 sheets (101, 102, 103, 135, 136, 137, 141, 143, 145, 146, 147, ` +
     `148, 149, 150, 151, 152, 153) — those addresses are precisely remapped from the full sheet's pixel space into each one's own ` +
     `trimmed-piece georeference (recovered via feature matching between the full sheet scan and the piece image). ` +
     `<b>1934 imagery:</b> the southwest gap (Central Ave to Vine, W Court to W 14th, incl. Washington Park) is filled with ` +
