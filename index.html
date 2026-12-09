@@ -59,6 +59,31 @@
   table.ygrid th, table.ygrid td{padding:3px 5px;vertical-align:middle;text-align:left;white-space:nowrap;}
   table.ygrid th{color:var(--muted);font-weight:normal;border-bottom:1px solid var(--line);}
   table.ygrid td.rowlabel{color:var(--muted);white-space:normal;max-width:90px;}
+
+  /* --- headline findings + chart hover --- */
+  #tip{position:fixed;z-index:5000;pointer-events:none;background:var(--ink);color:var(--panel);font:11.5px/1.4 system-ui,sans-serif;padding:6px 9px;border-radius:6px;max-width:260px;box-shadow:0 2px 8px rgba(0,0,0,.3);display:none;white-space:pre-line}
+  #tip b{font-weight:700}
+  .hl{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;background:var(--bg)}
+  .hl h2{font-size:15px;margin:0 0 6px}
+  .hl .answer{font-size:13px;line-height:1.5;color:var(--ink);margin-bottom:8px}
+  .hl .answer b{font-weight:700}
+  .hl .note{font-size:10.5px;color:var(--muted);line-height:1.45;margin-top:8px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tile{border:1px solid var(--line);border-radius:8px;padding:8px 9px;background:var(--panel);cursor:pointer}
+  .tile:hover{border-color:var(--accent)}
+  .tile .tl{font:600 11px system-ui,sans-serif;color:var(--muted);text-transform:none}
+  .tile .big{font:700 19px/1.15 Georgia,serif;color:var(--ink);margin:2px 0}
+  .tile .big small{font:400 11px system-ui,sans-serif;color:var(--muted)}
+  .tile .cap{font:10.5px/1.35 system-ui,sans-serif;color:var(--muted)}
+  .tile.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  svg .yr .guide{opacity:0}
+  svg .yr:hover .guide{opacity:1}
+  .srow{display:flex;align-items:center;gap:6px;margin-top:3px}
+  .srow .yl{width:30px;font:10.5px system-ui,sans-serif;color:var(--muted);flex:0 0 30px}
+  .srow .nl{width:34px;font:9.5px system-ui,sans-serif;color:var(--muted);text-align:right;flex:0 0 34px}
+  .sbar{flex:1;display:flex;height:22px;border-radius:4px;overflow:hidden;background:var(--line)}
+  .sbar span{height:100%;display:flex;align-items:center;justify-content:center;font:600 10.5px system-ui,sans-serif;overflow:hidden;white-space:nowrap;border-right:2px solid var(--bg)}
+  .sbar span:last-child{border-right:0}
   .minibar{height:11px;width:60px;display:flex;border-radius:2px;overflow:hidden;background:var(--line);}
   .minibar span{height:100%;}
   .cellnum{font-size:10.5px;color:var(--ink);}
@@ -78,6 +103,7 @@
     <h1>Neighborhood Composition Atlas <span class="pill">OTR</span></h1>
     <div class="sub">Neighborhood composition change, 1900–1940. Real-georeferenced Sanborn sheets, Cincinnati Over-the-Rhine.</div>
 
+    <div id="headlineBlock"></div>
     <div class="ctrl-row" id="detailRow"></div>
     <div class="ctrl-row" id="yearRow"></div>
     <div class="ctrl-row" id="colorByRow"></div>
@@ -109,8 +135,8 @@ const VARIABLES = [
 ];
 const YEARS = ['1900','1910','1920','1930','1940'];
 let DATA = null;
-let variable = 'race';   // which VARIABLES[k] is active
-let value = 'Black';     // which specific value within that variable is active
+let variable = 'origin';   // which VARIABLES[k] is active
+let value = 'Germany';     // which specific value within that variable is active
 let selectedYear = 'latest';  // 'latest' or one of YEARS — which census year's data colors/sizes the map
 let colorMode = 'single';     // 'single' (gradient by % of one value) or 'all' (categorical, by each address's most common value)
 let dotMode = 'address';      // 'address' (one dot per address) or 'block' (aggregated one dot per block face)
@@ -456,20 +482,20 @@ function yearAggregates(addrs){
 // A small multi-series line chart across the 5 census years. Gaps (years with
 // no data) simply break the line rather than interpolating through them.
 function trendChart(seriesDefs, opts={}){
-  const {yMin=0, yMax=100, height=108, fmt=(v)=>Math.round(v)} = opts;
-  const W=296, H=height, padL=26, padR=8, padT=10, padB=16;
+  const {yMin=0, yMax=100, height=118, fmt=(v)=>Math.round(v), ns=null, nLabel='residents', compact=false} = opts;
+  const W=compact?150:296, H=height, padL=compact?10:28, padR=compact?10:12, padT=14, padB=16;
   const plotW=W-padL-padR, plotH=H-padT-padB;
   const n = YEARS.length;
   const xFor = i => padL + (plotW*i/(n-1));
   const yFor = v => padT + plotH - ((v-yMin)/(yMax-yMin||1))*plotH;
-  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block;" preserveAspectRatio="xMidYMid meet">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
   [yMin, (yMin+yMax)/2, yMax].forEach(gv=>{
     const gy = yFor(gv);
     svg += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W-padR}" y2="${gy.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
-    svg += `<text x="${padL-4}" y="${(gy+2.6).toFixed(1)}" font-size="7.5" text-anchor="end" fill="var(--muted)">${fmt(gv)}</text>`;
+    if(!compact) svg += `<text x="${padL-4}" y="${(gy+3).toFixed(1)}" font-size="9" text-anchor="end" fill="var(--muted)">${fmt(gv)}</text>`;
   });
   YEARS.forEach((yr,i)=>{
-    svg += `<text x="${xFor(i).toFixed(1)}" y="${H-4}" font-size="7.5" text-anchor="middle" fill="var(--muted)">${yr}</text>`;
+    svg += `<text x="${xFor(i).toFixed(1)}" y="${H-3}" font-size="9" text-anchor="middle" fill="var(--muted)">${compact?"'"+yr.slice(2):yr}</text>`;
   });
   seriesDefs.forEach(s=>{
     let path = ''; let open = false;
@@ -482,16 +508,27 @@ function trendChart(seriesDefs, opts={}){
       open = true;
       pts.push([x,y,v,yr]);
     });
-    if(path) svg += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="2" ${s.dash?`stroke-dasharray="${s.dash}"`:''}/>`;
+    if(path) svg += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round" ${s.dash?`stroke-dasharray="${s.dash}"`:''}/>`;
     pts.forEach(([x,y,v,yr])=>{
-      svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${s.color}"><title>${yr}: ${fmt(v)}</title></circle>`;
+      svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${s.color}" stroke="var(--bg)" stroke-width="1.5"/>`;
     });
-    if(pts.length){
-      const [lx,ly,lv] = pts[pts.length-1];
-      const anchor = lx > W-44 ? 'end' : 'start';
-      const tx = anchor==='end' ? lx-4 : lx+4;
-      svg += `<text x="${tx.toFixed(1)}" y="${(ly-5).toFixed(1)}" font-size="8.5" fill="${s.color}" font-weight="600" text-anchor="${anchor}">${fmt(lv)}</text>`;
+    if(pts.length){   // direct labels on the first and last point
+      [pts[0], pts[pts.length-1]].forEach(([lx,ly,lv],k)=>{
+        if(k===1 && pts.length===1) return;
+        const anchor = k===0 ? 'start' : 'end';
+        svg += `<text x="${(k===0?lx+5:lx-5).toFixed(1)}" y="${(ly-7).toFixed(1)}" font-size="10" fill="var(--ink)" font-weight="700" text-anchor="${anchor}">${fmt(lv)}</text>`;
+      });
     }
+  });
+  // hover layer: one full-height column per census year, with a guide line and a tooltip
+  const colW = plotW/(n-1);
+  YEARS.forEach((yr,i)=>{
+    const lines = [yr];
+    seriesDefs.forEach(s=>{ const v=s.values[i]; lines.push(v==null ? `${s.name?s.name+': ':''}no matched data` : `${s.name?s.name+': ':''}${fmt(v)}`); });
+    if(ns && ns[i]!=null) lines.push(`based on ${ns[i].toLocaleString()} ${nLabel}`);
+    const x = xFor(i);
+    svg += `<g class="yr"><line class="guide" x1="${x.toFixed(1)}" y1="${padT-4}" x2="${x.toFixed(1)}" y2="${(padT+plotH).toFixed(1)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2,2"/>`+
+           `<rect x="${(x-colW/2).toFixed(1)}" y="0" width="${colW.toFixed(1)}" height="${H}" fill="transparent" data-tip="${escapeAttr(lines.join('\n'))}" style="cursor:crosshair"/></g>`;
   });
   svg += '</svg>';
   return svg;
@@ -569,42 +606,43 @@ document.addEventListener('click', (e)=>{
 // gets its own segment (only the longest-tail values beyond the palette
 // collapse into a non-clickable "Other"), and every segment/legend entry is
 // clickable: click it, and the map + every chart recolor by that exact value.
+function textOn(hex){ const [r,g,b]=hexToRgb(hex).map(c=>{c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4)}); return (0.2126*r+0.7152*g+0.0722*b)>0.30 ? '#1a1610' : '#fff'; }
 function categoryBreakdown(addrs, v, filtered){
-  const topVals = (VALUE_OPTIONS[v.k] || []).slice(0, currentPalette().length).map(([val])=>val);
-  const bars = YEARS.map(yr=>{
+  const ranked = (VALUE_OPTIONS[v.k] || []).slice(0, currentPalette().length).map(([val])=>val);
+  // per-year counts first, so segments below 3% in every year fold into one "Other"
+  const perYear = YEARS.map(yr=>{
     let residents = residentsForYear(addrs, yr);
     if(filtered) residents = filterByActive(residents);
     const counts = {};
     residents.forEach(r=>{ const val = residentValue(r, v); if(val!=null) counts[val] = (counts[val]||0)+1; });
-    const known = Object.values(counts).reduce((s,c)=>s+c,0);
-    if(!known) return `<div style="flex:1;min-width:48px;"><div class="cellsub" style="text-align:center;">${yr}</div><div style="height:26px;border-radius:3px;background:var(--line);"></div></div>`;
-    let otherCount = 0; const seg = [];
-    Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([val,c])=>{
-      if(topVals.includes(val)) seg.push([val,c]); else otherCount += c;
-    });
-    if(otherCount>0) seg.push(['Other', otherCount]);
-    const segHtml = seg.map(([val,c])=>{
-      const pct = Math.round(1000*c/known)/10;
-      const isOther = val==='Other';
+    return {yr, counts, known: Object.values(counts).reduce((s,c)=>s+c,0)};
+  });
+  const keep = ranked.filter(val=> perYear.some(y=> y.known && (y.counts[val]||0)/y.known >= 0.03)).slice(0,6);
+  if(keep.length<2){ const only=keep[0]||'no data'; return `<div class="stat" style="margin-bottom:12px;"><b>${v.label}:</b> ${filtered?'among '+value+' residents, ':''}${Math.round(100*(perYear.reduce((a,y)=>a+(y.counts[only]||0),0))/Math.max(1,perYear.reduce((a,y)=>a+y.known,0)))}% are ${only} in every year — nothing to compare.</div>`; }
+  const rows = perYear.map(({yr,counts,known})=>{
+    if(!known) return `<div class="srow"><span class="yl">${yr}</span><div class="sbar"></div><span class="nl">—</span></div>`;
+    let other = 0; known && Object.entries(counts).forEach(([val,c])=>{ if(!keep.includes(val)) other += c; });
+    const segs = keep.map(val=>[val, counts[val]||0]).filter(([,c])=>c>0);
+    if(other>0) segs.push(['Other', other]);
+    const html = segs.map(([val,c])=>{
+      const pct = 100*c/known, isOther = val==='Other';
       const col = isOther ? '#bcae8f' : valueColor(v.k, val);
       const isSel = (variable===v.k && val===value);
-      const dataAttrs = isOther ? '' : ` data-var="${v.k}" data-val="${escapeAttr(val)}" style="cursor:pointer;"`;
-      return `<span style="width:${pct}%;background:${col};${isSel?'outline:2px solid var(--ink);outline-offset:-2px;':''}" title="${val}: ${pct}%"${dataAttrs}></span>`;
+      const tip = `${yr} — ${val}\n${(Math.round(pct*10)/10)}% (${c.toLocaleString()} of ${known.toLocaleString()} residents)`;
+      const attrs = (isOther ? '' : ` data-var="${v.k}" data-val="${escapeAttr(val)}"`) + ` data-tip="${escapeAttr(tip)}"`;
+      return `<span style="width:${pct}%;background:${col};color:${textOn(col)};${isOther?'':'cursor:pointer;'}${isSel?'box-shadow:inset 0 0 0 2px var(--ink);':''}"${attrs}>${pct>=9?Math.round(pct)+'%':''}</span>`;
     }).join('');
-    return `<div style="flex:1;min-width:48px;">
-      <div class="cellsub" style="text-align:center;">${yr}</div>
-      <div class="minibar" style="width:100%;height:26px;">${segHtml}</div>
-    </div>`;
+    return `<div class="srow"><span class="yl">${yr}</span><div class="sbar">${html}</div><span class="nl">n=${known>=1000?(known/1000).toFixed(1)+'k':known}</span></div>`;
   }).join('');
-  const legend = topVals.map(val=>{
+  const legend = keep.map(val=>{
     const isSel = (variable===v.k && val===value);
     return `<span style="cursor:pointer;${isSel?'font-weight:700;color:var(--ink);':''}" data-var="${v.k}" data-val="${escapeAttr(val)}"><i style="background:${valueColor(v.k,val)}"></i>${val}</span>`;
-  }).join('');
-  const sub = filtered ? `(click to map it — shown among <b>${value}</b> only)` : `(click a segment or a legend entry to map it)`;
-  return `<div style="margin-bottom:14px;">
-    <div style="font-size:11.5px;color:var(--ink);font-weight:600;">${v.label} <span style="font-weight:400;color:var(--muted);">${sub}</span></div>
-    <div style="display:flex;gap:4px;margin-top:4px;">${bars}</div>
-    <div class="legend" style="margin-top:5px;">${legend}</div>
+  }).join('') + (perYear.some(y=>y.known && Object.keys(y.counts).some(k=>!keep.includes(k))) ? `<span><i style="background:#bcae8f"></i>Other</span>` : '');
+  const sub = filtered ? `share of <b>${value}</b> residents` : `share of residents`;
+  return `<div style="margin-bottom:16px;">
+    <div style="font-size:12px;color:var(--ink);font-weight:600;">${v.label} <span style="font-weight:400;color:var(--muted);font-size:11px;">${sub} · hover for counts, click to map</span></div>
+    <div class="legend" style="margin:4px 0 2px;">${legend}</div>
+    ${rows}
   </div>`;
 }
 
@@ -624,7 +662,7 @@ function renderYearGrid(addrs, title){
   let selectedChart = '';
   if(selVar && value){
     const series = yearShareSeries(addrs, selVar, value);
-    const chart = trendChart([{values: series, color:'#8c3b2e'}], {yMin:0, yMax:100, fmt:v=>Math.round(v)+'%'});
+    const chart = trendChart([{name:`% ${value}`, values: series, color:'#8c3b2e'}], {yMin:0, yMax:100, fmt:v=>(Math.round(v*10)/10)+'%', ns:YEARS.map(yr=>{const sh=shareForResidents(residentsForYear(addrs,yr),selVar,value);return sh?sh.n:null;})});
     selectedChart = chartCard(`% ${value}`, `(${selVar.label.toLowerCase()}, among residents with a known value)`, chart);
   }
 
@@ -633,8 +671,8 @@ function renderYearGrid(addrs, title){
   const pplVals = yrsWithData.map(y=>agg[y].ppl).filter(v=>v!=null);
   const pplMin = Math.max(0, Math.floor(Math.min(...pplVals,1))-0.5);
   const pplMax = Math.ceil(Math.max(...pplVals,1))+0.5;
-  const densityChart = trendChart([{values: YEARS.map(y=>agg[y]?.ppl ?? null), color:'#b08968'}],
-    {yMin:pplMin, yMax:pplMax, fmt:v=>v.toFixed(1)});
+  const densityChart = trendChart([{name:'Persons per household', values: YEARS.map(y=>agg[y]?.ppl ?? null), color:'#b08968'}],
+    {yMin:pplMin, yMax:pplMax, fmt:v=>v.toFixed(2), ns:YEARS.map(y=>agg[y]?agg[y].n:null), nLabel:'addresses'});
 
   // Every OTHER categorical variable gets its own clickable breakdown chart,
   // computed only among residents matching the active variable/value — so
@@ -652,7 +690,7 @@ function renderYearGrid(addrs, title){
     return scores.length ? Math.round(10*scores.reduce((s,v)=>s+v,0)/scores.length)/10 : null;
   });
   const scoreVals = scoreSeries.filter(v=>v!=null);
-  const scoreChart = scoreVals.length ? trendChart([{values: scoreSeries, color:'#b08968'}],
+  const scoreChart = scoreVals.length ? trendChart([{name:'Occupational score', values: scoreSeries, color:'#b08968'}],
     {yMin:0, yMax:Math.max(80, ...scoreVals)+5, fmt:v=>Math.round(v)}) : null;
   const realEcon = YEARS.map(yr=>{
     const residents = filterByActive(residentsForYear(addrs, yr));
@@ -687,7 +725,73 @@ function renderSelection(){
     mode==='block' ? `Block: ${selected[0].block_id}` : `Your selection (${selected.length})`;
   el.innerHTML = renderYearGrid(selected, `Your selection — ${label}`);
 }
+
+// ---- hover tooltip (one shared element; any [data-tip] shows it) ----
+(function(){
+  const tip = document.createElement('div'); tip.id='tip'; document.body.appendChild(tip);
+  function show(t, x, y){
+    tip.innerHTML = escHtml(t.split('\n')[0]).replace(/^(.*)$/, '<b>$1</b>') + (t.indexOf('\n')>=0 ? '\n'+escHtml(t.slice(t.indexOf('\n')+1)) : '');
+    tip.style.display='block';
+    const w=tip.offsetWidth, h=tip.offsetHeight;
+    let L = x+14, T = y-h-10; if(L+w>window.innerWidth-6) L = x-w-14; if(T<6) T = y+16;
+    tip.style.left=Math.max(6,L)+'px'; tip.style.top=T+'px';
+  }
+  function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  document.addEventListener('mousemove', e=>{ const t=e.target.closest && e.target.closest('[data-tip]'); if(t) show(t.getAttribute('data-tip'), e.clientX, e.clientY); else tip.style.display='none'; });
+  document.addEventListener('mouseleave', ()=>{ tip.style.display='none'; }, true);
+})();
+
+// ---- headline findings: the answer to "did OTR change 1900-1940?" ----
+function headlineSeries(addrs, k, val){
+  const v = VARIABLES.find(x=>x.k===k);
+  const pcts=[], ns=[];
+  YEARS.forEach(yr=>{ const sh = shareForResidents(residentsForYear(addrs, yr), v, val); pcts.push(sh?sh.pct:null); ns.push(sh?sh.n:null); });
+  return {pcts, ns};
+}
+function renderHeadline(){
+  const el = document.getElementById('headlineBlock'); if(!el) return;
+  const addrs = DATA.addresses.filter(a=>a.census_by_year);
+  if(!addrs.length){ el.innerHTML=''; return; }
+  const agg = yearAggregates(addrs);
+  const ppl = YEARS.map(y=>agg[y]?agg[y].ppl:null);
+  const defs = [
+    {id:'ger', label:'Born in Germany', k:'origin', val:'Germany', good:'share'},
+    {id:'ky',  label:'Born in Kentucky', k:'origin', val:'Kentucky', good:'share'},
+    {id:'lod', label:'Lodgers / boarders', k:'lodger', val:'Lodger/boarder', good:'share'},
+    {id:'ren', label:'Renters (not owners)', k:'tenure', val:'Rented', good:'share'},
+    {id:'ppl', label:'Persons per household', ppl:true},
+    {id:'blk', label:'Black residents', k:'race', val:'Black', good:'share', hidden:true},
+    {id:'ope', label:'Factory operatives', k:'occupation', val:'Operatives', good:'share'},
+  ].map(d=>{
+    if(d.ppl) return Object.assign(d,{pcts:ppl, ns:YEARS.map(y=>agg[y]?agg[y].n:null), fmt:v=>v.toFixed(1), unit:'', nLabel:'addresses'});
+    const s=headlineSeries(addrs, d.k, d.val); return Object.assign(d,s,{fmt:v=>(v<10&&v>0? v.toFixed(1):Math.round(v))+'%', unit:'%', nLabel:'residents'});
+  });
+  const first = d=>{ const i=d.pcts.findIndex(v=>v!=null); return i<0?null:{i, v:d.pcts[i]}; };
+  const last  = d=>{ let i=-1; d.pcts.forEach((v,j)=>{ if(v!=null) i=j; }); return i<0?null:{i, v:d.pcts[i]}; };
+  const peak  = d=>{ let bi=-1,bv=-1; d.pcts.forEach((v,j)=>{ if(v!=null && v>bv){bv=v;bi=j;} }); return {i:bi, v:bv}; };
+  const D = Object.fromEntries(defs.map(d=>[d.id,d]));
+  const f=(d)=>first(d), l=(d)=>last(d);
+  const yr=i=>YEARS[i];
+  const pc=v=>(v<10&&v>0?v.toFixed(1):Math.round(v))+'%';
+  let sentence = 'Not enough matched census data to summarize.';
+  if(D.ger.pcts.some(v=>v!=null) && D.ky.pcts.some(v=>v!=null)){
+    const lodPeak = peak(D.lod), pplPeak = peak(D.ppl);
+    sentence = `<b>Yes — substantially.</b> Between ${yr(f(D.ger).i)} and ${yr(l(D.ger).i)}, the share of residents <b>born in Germany fell from ${pc(f(D.ger).v)} to ${pc(l(D.ger).v)}</b>, while those <b>born in Kentucky rose from ${pc(f(D.ky).v)} to ${pc(l(D.ky).v)}</b>: a German-born neighborhood gave way to one shaped by migrants from the Upper South. Households shrank from a peak of <b>${pplPeak.v.toFixed(1)} people (${yr(pplPeak.i)}) to ${l(D.ppl).v.toFixed(1)}</b>, and boarders went from ${pc(f(D.lod).v)} of residents to a ${pc(lodPeak.v)} peak in ${yr(lodPeak.i)}, then ${pc(l(D.lod).v)}. Renting rose only modestly (${pc(f(D.ren).v)} → ${pc(l(D.ren).v)}), while Black residents never exceeded ${pc(peak(D.blk).v)} of residents in any year (this is not where Cincinnati's Black population lived).`;
+  }
+  const tiles = defs.filter(d=>!d.hidden).map(d=>{
+    const a=f(d), b=l(d); if(!a||!b) return '';
+    const chart = trendChart([{name:d.label, values:d.pcts, color:'#8c3b2e'}], {yMin:0, yMax:Math.max(1, Math.ceil(Math.max(...d.pcts.filter(v=>v!=null))*1.15)), height:78, compact:true, fmt:d.fmt, ns:d.ns, nLabel:d.nLabel});
+    const sel = (!d.ppl && variable===d.k && value===d.val) ? ' sel' : '';
+    const click = d.ppl ? '' : ` data-var="${d.k}" data-val="${escapeAttr(d.val)}"`;
+    return `<div class="tile${sel}"${click}><div class="tl">${d.label}</div><div class="big">${d.fmt(a.v)} → ${d.fmt(b.v)}</div>${chart}<div class="cap">${yr(a.i)} → ${yr(b.i)}${d.ppl?'':' · click to map'}</div></div>`;
+  }).join('');
+  const ns = YEARS.map(y=>agg[y]?`${y}: ${agg[y].ntot.toLocaleString()}`:null).filter(Boolean).join(' · ');
+  el.innerHTML = `<div class="hl"><h2>Did Over-the-Rhine change, 1900–1940?</h2><div class="answer">${sentence}</div><div class="tiles">${tiles}</div>
+    <div class="note">Shares are of matched census residents inside ${LIMIT_OTR?'the current OTR boundary':'all anchored addresses'}, so they are comparable across years even though match coverage varies (residents matched — ${ns}). These are descriptive changes, not a statistical test. Hover any point for exact values.</div></div>`;
+}
+
 function renderNeighborhood(){
+  renderHeadline();
   const anchored = DATA.addresses.filter(a=>a.census_by_year);
   const el = document.getElementById('neighborhoodBlock');
   el.innerHTML = renderYearGrid(anchored, 'Neighborhood overview (all anchored addresses)');
