@@ -10,10 +10,13 @@ def flagged(files):
             except: pass
     out=[]
     for k,v in g.items():
-        v=sorted(v)
+        v=sorted(v); segs=[]
         for a,b in zip(v,v[1:]):
-            gap=b[0]-a[0]; px=math.hypot(b[1]-a[1],b[2]-a[2])
-            if gap>=20 and gap/max(px,1)>0.2: out.append((k,a[0],b[0]))
+            gap=b[0]-a[0]; px=math.hypot(b[1]-a[1],b[2]-a[2]); segs.append((gap,gap/max(px,1),a[0],b[0]))
+        med=sorted(x[1] for x in segs)[len(segs)//2] if segs else 0
+        for gap,ratio,lo,hi in segs:
+            # hundred-block jump: dense numbers per px, or clearly denser than the face's own median (>=40 numbers)
+            if (gap>=20 and ratio>0.2) or (gap>=40 and ratio>0.1 and len(segs)>=2 and ratio>1.8*med): out.append((k,lo,hi))
     return out,{k:{x[0] for x in v} for k,v in g.items()}
 if __name__=='__main__':
     files=sys.argv[1:]
