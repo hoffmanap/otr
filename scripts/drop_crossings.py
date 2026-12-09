@@ -34,4 +34,4 @@ if __name__=='__main__':
                 drop.add(i); matched+= 1 if a.get('census_by_year') else 0
     print('segments',len(fl),'dropping',len(drop),'of which census-matched',matched)
     D['addresses']=[a for i,a in enumerate(D['addresses']) if i not in drop]
-    json.dump(D,open(f'{OTR}/otr_geo_data.json','w')); print('total now',len(D['addresses']))
+    json.dump(D,open(f'{OTR}/otr_geo_data.json','w'),separators=(',',':')); print('total now',len(D['addresses']))
