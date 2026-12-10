@@ -135,10 +135,13 @@ def load_grf_matches(addr_rows, grf_folder, year):
             hn = int(a["address"])
         except (ValueError, KeyError):
             continue
-        d, core = norm_street(a["street"])
-        wanted[(d, core, hn)].append(a)
-        if d:
-            wanted[("", core, hn)]  # ensure fallback key exists even if empty
+        for alt in a["street"].split("|"):   # "Central Parkway|Plum": street known by several names on the map
+            d, core = norm_street(alt)
+            if "|" in a["street"] and re.search(r"\b(parkway|pkwy)$", alt.strip().lower()):
+                core = "central pkwy"      # keep the Parkway distinct from Central Ave when names are listed explicitly
+            wanted[(d, core, hn)].append(a)
+            if d:
+                wanted[("", core, hn)]  # ensure fallback key exists even if empty
 
     matches = []  # (sanborn_row, grf_row)
     with open(grf_path, newline="", encoding="utf-8", errors="replace") as f:
@@ -148,6 +151,8 @@ def load_grf_matches(addr_rows, grf_folder, year):
                 continue
             hn = int(hn)
             d, core = norm_grf(row.get("b_stdir"), row.get("b_stname"))
+            if core == "central" and (row.get("b_sttype") or "").strip().lower().startswith(("pk", "parkw")):
+                core = "central pkwy"
             key = (d, core, hn)
             sanborn_rows = wanted.get(key)
             if not sanborn_rows and d:

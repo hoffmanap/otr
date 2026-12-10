@@ -53,7 +53,7 @@ for a in keep:
         if 0<=px<=W and 0<=py<=H: hit=(code,px/W,py/H); break
     if not hit: out+=1; continue
     c,u,v=hit
-    e={'sheet':sh,'block_id':a['block_id'],'street':a['street'],'address':a['address'],'latlon':[round(t,7) for t in affine_latlon(u,v,D['sheets'][c])]}
+    e={'sheet':sh,'block_id':a['block_id'],'street':a['street'].replace('|',' / '),'address':a['address'],'latlon':[round(t,7) for t in affine_latlon(u,v,D['sheets'][c])]}
     cy={yr:summarize(by[(sh,a['block_id'],a['address'],yr)]) for yr in YEARS if by.get((sh,a['block_id'],a['address'],yr))}
     if cy: e['census_by_year']=cy
     D['addresses'].append(e); added+=1
