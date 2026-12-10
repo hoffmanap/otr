@@ -16,7 +16,8 @@ fl,anch=flagged([A])
 rows=list(csv.DictReader(open(AD)))
 keep=[r for r in rows if not any((r['sheet'],r['block_id'])==fk and lo<int(r['address'])<hi and int(r['address']) not in anch[fk] for fk,lo,hi in fl)]
 print('fill rows',len(rows),'->',len(keep),'after dropping',len(fl),'crossings')
-w=csv.DictWriter(open(AD,'w',newline=''),fieldnames=rows[0].keys()); w.writeheader(); w.writerows(keep)
+with open(AD,'w',newline='') as fh:
+    w=csv.DictWriter(fh,fieldnames=rows[0].keys()); w.writeheader(); w.writerows(keep)
 G=f'{S}/grf/CincinnatiOH'
 out9=f'{OTR}/data/otr_ipums_all_years_{n}_raw.csv'
 subprocess.run(['python3',OTR+'/scripts/merge_ipums.py',AD,G,f'{S}/ipums_raw/usa_combined_1900_1940.dat',OTR+'/data/usa_00009.do',out9],check=True,capture_output=True)
@@ -27,7 +28,9 @@ for r in pr:
     q=ip11.get((r['year'],r['histid'],r['pernum']),{})
     for c in ('occ1950','ind1950','occscore'): r[c]=q.get(c,'')
 OUT=f'{OTR}/data/otr_ipums_all_years_{n}.csv'
-w=csv.DictWriter(open(OUT,'w',newline=''),fieldnames=list(pr[0].keys())); w.writeheader(); w.writerows(pr); print('person rows',len(pr))
+with open(OUT,'w',newline='') as fh:
+    w=csv.DictWriter(fh,fieldnames=list(pr[0].keys())); w.writeheader(); w.writerows(pr)
+print('person rows',len(pr))
 im=cv2.imread(f'{S}/full/vol0{vol}_sheet{n}_fullres.jpg',cv2.IMREAD_GRAYSCALE); h,wd=im.shape; full=cv2.resize(im,(1648,round(h*1648/wd)))
 M={}; dims={}
 for code in pieces:

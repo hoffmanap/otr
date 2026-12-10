@@ -1,0 +1,363 @@
+sheet,block_id,street,address,x,y,source
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1700,1312.5,880.4,anchor
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1702,1312.5,853.1,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1704,1312.4,825.9,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1706,1312.4,798.6,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1708,1312.3,771.4,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1710,1312.3,744.1,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1712,1312.3,716.8,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1714,1312.2,689.6,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1716,1312.2,662.3,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1718,1312.1,635.1,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1720,1312.1,607.8,anchor
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1722,1312.0,573.9,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1724,1311.9,540.1,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1726,1311.8,506.2,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1728,1311.7,472.4,anchor
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1730,1310.3,437.0,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1732,1308.9,401.6,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1734,1307.6,366.1,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1736,1306.2,330.7,filled
+vol026_sheet210.jpg,bremen_elder_e,Bremen,1738,1304.8,295.3,anchor
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1701,1282.1,874.4,anchor
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1703,1281.6,840.6,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1705,1281.1,806.8,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1707,1280.6,773.0,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1709,1280.1,739.2,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1711,1279.5,705.5,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1713,1279.0,671.7,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1715,1278.5,637.9,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1717,1278.0,604.1,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1719,1277.5,570.3,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1721,1277.0,536.5,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1723,1276.5,502.7,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1725,1276.0,468.9,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1727,1275.4,435.2,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1729,1274.9,401.4,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1731,1274.4,367.6,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1733,1273.9,333.8,filled
+vol026_sheet210.jpg,bremen_elder_w,Bremen,1735,1273.4,300.0,anchor
+vol026_sheet210.jpg,elder_elm_s,Elder,101,776.3,344.7,anchor
+vol026_sheet210.jpg,elder_elm_s,Elder,103,743.2,345.1,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,105,710.2,345.6,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,107,677.1,346.0,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,109,644.0,346.5,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,111,611.0,346.9,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,113,577.9,347.4,anchor
+vol026_sheet210.jpg,elder_elm_s,Elder,115,533.7,348.0,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,117,489.5,348.5,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,119,445.3,349.1,anchor
+vol026_sheet210.jpg,elder_elm_s,Elder,121,413.8,349.0,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,123,382.2,348.8,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,125,350.7,348.6,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,127,319.1,348.5,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,129,287.6,348.4,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,131,256.1,348.2,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,133,224.5,348.0,filled
+vol026_sheet210.jpg,elder_elm_s,Elder,135,193.0,347.9,anchor
+vol026_sheet210.jpg,elder_vine_s,Elder,1,1484.9,279.0,anchor
+vol026_sheet210.jpg,elder_vine_s,Elder,3,1453.8,279.1,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,5,1422.7,279.2,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,7,1391.7,279.2,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,9,1360.6,279.3,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,11,1329.5,279.4,anchor
+vol026_sheet210.jpg,elder_vine_s,Elder,13,1255.7,277.7,anchor
+vol026_sheet210.jpg,elder_vine_s,Elder,15,1224.6,278.3,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,17,1193.5,278.8,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,19,1162.3,279.4,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,21,1131.2,279.9,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,23,1100.1,280.5,anchor
+vol026_sheet210.jpg,elder_vine_s,Elder,25,1060.1,289.1,anchor
+vol026_sheet210.jpg,elder_vine_s,Elder,27,1033.0,287.6,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,29,1005.9,286.1,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,31,978.8,284.6,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,33,951.8,283.0,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,35,924.7,281.5,filled
+vol026_sheet210.jpg,elder_vine_s,Elder,37,897.6,280.0,anchor
+vol026_sheet210.jpg,elm_elder_e,Elm,1700,169.3,879.7,anchor
+vol026_sheet210.jpg,elm_elder_e,Elm,1702,169.3,846.0,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1704,169.2,812.3,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1706,169.2,778.6,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1708,169.1,744.9,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1710,169.1,711.2,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1712,169.0,677.6,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1714,169.0,643.9,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1716,168.9,610.2,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1718,168.9,576.5,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1720,168.8,542.8,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1722,168.8,509.1,anchor
+vol026_sheet210.jpg,elm_elder_e,Elm,1724,168.2,474.5,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1726,167.7,439.8,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1728,167.1,405.1,filled
+vol026_sheet210.jpg,elm_elder_e,Elm,1730,166.5,370.5,anchor
+vol026_sheet210.jpg,elm_green_e,Elm,1600,171.2,1356.1,anchor
+vol026_sheet210.jpg,elm_green_e,Elm,1602,171.0,1323.5,filled
+vol026_sheet210.jpg,elm_green_e,Elm,1604,170.8,1291.0,filled
+vol026_sheet210.jpg,elm_green_e,Elm,1606,170.6,1258.4,filled
+vol026_sheet210.jpg,elm_green_e,Elm,1608,170.4,1225.9,filled
+vol026_sheet210.jpg,elm_green_e,Elm,1610,170.2,1193.3,filled
+vol026_sheet210.jpg,elm_green_e,Elm,1612,170.1,1160.8,filled
+vol026_sheet210.jpg,elm_green_e,Elm,1614,169.9,1128.2,filled
+vol026_sheet210.jpg,elm_green_e,Elm,1616,169.7,1095.7,filled
+vol026_sheet210.jpg,elm_green_e,Elm,1618,169.5,1063.1,filled
+vol026_sheet210.jpg,elm_green_e,Elm,1620,169.3,1030.6,filled
+vol026_sheet210.jpg,elm_green_e,Elm,1622,169.1,998.0,anchor
+vol026_sheet210.jpg,green_elm_n,Green,100,781.2,905.7,anchor
+vol026_sheet210.jpg,green_elm_n,Green,102,748.4,905.4,filled
+vol026_sheet210.jpg,green_elm_n,Green,104,715.7,905.2,filled
+vol026_sheet210.jpg,green_elm_n,Green,106,682.9,904.9,filled
+vol026_sheet210.jpg,green_elm_n,Green,108,650.1,904.6,filled
+vol026_sheet210.jpg,green_elm_n,Green,110,617.3,904.3,filled
+vol026_sheet210.jpg,green_elm_n,Green,112,584.6,904.1,filled
+vol026_sheet210.jpg,green_elm_n,Green,114,551.8,903.8,anchor
+vol026_sheet210.jpg,green_elm_n,Green,116,502.7,904.3,filled
+vol026_sheet210.jpg,green_elm_n,Green,118,453.7,904.8,filled
+vol026_sheet210.jpg,green_elm_n,Green,120,404.6,905.2,filled
+vol026_sheet210.jpg,green_elm_n,Green,122,355.6,905.7,filled
+vol026_sheet210.jpg,green_elm_n,Green,124,306.5,906.2,anchor
+vol026_sheet210.jpg,green_elm_n,Green,126,277.3,906.3,filled
+vol026_sheet210.jpg,green_elm_n,Green,128,248.1,906.4,filled
+vol026_sheet210.jpg,green_elm_n,Green,130,218.8,906.4,filled
+vol026_sheet210.jpg,green_elm_n,Green,132,189.6,906.5,anchor
+vol026_sheet210.jpg,green_elm_s,Green,101,779.8,966.6,anchor
+vol026_sheet210.jpg,green_elm_s,Green,103,737.1,967.0,filled
+vol026_sheet210.jpg,green_elm_s,Green,105,694.4,967.4,filled
+vol026_sheet210.jpg,green_elm_s,Green,107,651.6,967.8,filled
+vol026_sheet210.jpg,green_elm_s,Green,109,608.9,968.1,filled
+vol026_sheet210.jpg,green_elm_s,Green,111,566.2,968.5,filled
+vol026_sheet210.jpg,green_elm_s,Green,113,523.5,968.9,anchor
+vol026_sheet210.jpg,green_elm_s,Green,115,476.8,968.4,filled
+vol026_sheet210.jpg,green_elm_s,Green,117,430.1,967.9,filled
+vol026_sheet210.jpg,green_elm_s,Green,119,383.5,967.4,filled
+vol026_sheet210.jpg,green_elm_s,Green,121,336.8,966.9,anchor
+vol026_sheet210.jpg,green_elm_s,Green,123,308.0,967.4,filled
+vol026_sheet210.jpg,green_elm_s,Green,125,279.2,967.9,filled
+vol026_sheet210.jpg,green_elm_s,Green,127,250.5,968.3,filled
+vol026_sheet210.jpg,green_elm_s,Green,129,221.7,968.8,filled
+vol026_sheet210.jpg,green_elm_s,Green,131,192.9,969.3,anchor
+vol026_sheet210.jpg,green_vine_n,Green,2,1488.2,901.1,anchor
+vol026_sheet210.jpg,green_vine_n,Green,4,1457.2,901.3,filled
+vol026_sheet210.jpg,green_vine_n,Green,6,1426.3,901.4,filled
+vol026_sheet210.jpg,green_vine_n,Green,8,1395.3,901.6,filled
+vol026_sheet210.jpg,green_vine_n,Green,10,1364.4,901.7,filled
+vol026_sheet210.jpg,green_vine_n,Green,12,1333.4,901.9,anchor
+vol026_sheet210.jpg,green_vine_n,Green,14,1294.9,901.9,filled
+vol026_sheet210.jpg,green_vine_n,Green,16,1256.5,901.9,filled
+vol026_sheet210.jpg,green_vine_n,Green,18,1218.0,901.9,anchor
+vol026_sheet210.jpg,green_vine_n,Green,20,1178.5,902.5,filled
+vol026_sheet210.jpg,green_vine_n,Green,22,1138.9,903.1,filled
+vol026_sheet210.jpg,green_vine_n,Green,24,1099.3,903.8,filled
+vol026_sheet210.jpg,green_vine_n,Green,26,1059.8,904.4,anchor
+vol026_sheet210.jpg,green_vine_n,Green,28,1034.3,904.8,filled
+vol026_sheet210.jpg,green_vine_n,Green,30,1008.7,905.1,filled
+vol026_sheet210.jpg,green_vine_n,Green,32,983.2,905.5,filled
+vol026_sheet210.jpg,green_vine_n,Green,34,957.7,905.9,filled
+vol026_sheet210.jpg,green_vine_n,Green,36,932.1,906.2,filled
+vol026_sheet210.jpg,green_vine_n,Green,38,906.6,906.6,anchor
+vol026_sheet210.jpg,green_vine_s,Green,1,1495.3,962.2,anchor
+vol026_sheet210.jpg,green_vine_s,Green,3,1464.8,962.5,filled
+vol026_sheet210.jpg,green_vine_s,Green,5,1434.3,962.8,filled
+vol026_sheet210.jpg,green_vine_s,Green,7,1403.8,963.1,filled
+vol026_sheet210.jpg,green_vine_s,Green,9,1373.3,963.4,filled
+vol026_sheet210.jpg,green_vine_s,Green,11,1342.8,963.7,anchor
+vol026_sheet210.jpg,green_vine_s,Green,13,1263.7,966.7,anchor
+vol026_sheet210.jpg,green_vine_s,Green,15,1232.2,966.1,filled
+vol026_sheet210.jpg,green_vine_s,Green,17,1200.8,965.6,filled
+vol026_sheet210.jpg,green_vine_s,Green,19,1169.3,965.0,filled
+vol026_sheet210.jpg,green_vine_s,Green,21,1137.9,964.5,filled
+vol026_sheet210.jpg,green_vine_s,Green,23,1106.4,963.9,anchor
+vol026_sheet210.jpg,green_vine_s,Green,25,1058.9,965.6,anchor
+vol026_sheet210.jpg,green_vine_s,Green,27,1034.3,965.3,filled
+vol026_sheet210.jpg,green_vine_s,Green,29,1009.7,965.0,filled
+vol026_sheet210.jpg,green_vine_s,Green,31,985.1,964.7,filled
+vol026_sheet210.jpg,green_vine_s,Green,33,960.5,964.4,anchor
+vol026_sheet210.jpg,green_vine_s,Green,35,938.4,965.6,filled
+vol026_sheet210.jpg,green_vine_s,Green,37,916.2,966.7,filled
+vol026_sheet210.jpg,green_vine_s,Green,39,894.1,967.9,anchor
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,100,783.5,1548.8,anchor
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,102,754.0,1540.8,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,104,724.5,1532.8,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,106,695.0,1524.8,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,108,665.5,1516.8,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,110,636.1,1508.7,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,112,606.6,1500.7,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,114,577.1,1492.7,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,116,547.6,1484.7,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,118,518.1,1476.7,anchor
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,120,444.9,1454.3,anchor
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,122,412.3,1444.5,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,124,379.7,1434.7,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,126,347.1,1424.9,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,128,314.4,1415.0,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,130,281.8,1405.2,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,132,249.2,1395.4,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,134,216.6,1385.6,filled
+vol026_sheet210.jpg,liberty_elm_n,W Liberty,136,184.0,1375.8,anchor
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,2,1469.8,1737.4,anchor
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,4,1437.8,1727.9,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,6,1405.7,1718.3,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,8,1373.7,1708.8,anchor
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,10,1333.3,1697.9,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,12,1292.8,1687.1,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,14,1252.4,1676.2,anchor
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,16,1219.2,1667.9,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,18,1186.1,1659.6,anchor
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,20,1154.0,1651.3,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,22,1122.0,1643.0,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,24,1090.0,1634.8,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,26,1057.9,1626.5,anchor
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,28,1027.0,1617.9,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,30,996.1,1609.3,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,32,965.1,1600.6,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,34,934.2,1592.0,filled
+vol026_sheet210.jpg,liberty_vine_n,W Liberty,36,903.3,1583.4,anchor
+vol026_sheet210.jpg,race_elder_e,Race,1700,882.8,881.6,anchor
+vol026_sheet210.jpg,race_elder_e,Race,1702,882.8,852.1,filled
+vol026_sheet210.jpg,race_elder_e,Race,1704,882.7,822.7,filled
+vol026_sheet210.jpg,race_elder_e,Race,1706,882.6,793.2,filled
+vol026_sheet210.jpg,race_elder_e,Race,1708,882.6,763.8,filled
+vol026_sheet210.jpg,race_elder_e,Race,1710,882.5,734.4,filled
+vol026_sheet210.jpg,race_elder_e,Race,1712,882.5,704.9,filled
+vol026_sheet210.jpg,race_elder_e,Race,1714,882.4,675.5,filled
+vol026_sheet210.jpg,race_elder_e,Race,1716,882.4,646.0,filled
+vol026_sheet210.jpg,race_elder_e,Race,1718,882.3,616.5,filled
+vol026_sheet210.jpg,race_elder_e,Race,1720,882.3,587.1,filled
+vol026_sheet210.jpg,race_elder_e,Race,1722,882.2,557.6,filled
+vol026_sheet210.jpg,race_elder_e,Race,1724,882.2,528.2,filled
+vol026_sheet210.jpg,race_elder_e,Race,1726,882.1,498.8,filled
+vol026_sheet210.jpg,race_elder_e,Race,1728,882.1,469.3,filled
+vol026_sheet210.jpg,race_elder_e,Race,1730,882.0,439.9,filled
+vol026_sheet210.jpg,race_elder_e,Race,1732,882.0,410.4,filled
+vol026_sheet210.jpg,race_elder_e,Race,1734,881.9,381.0,filled
+vol026_sheet210.jpg,race_elder_e,Race,1736,881.9,351.5,filled
+vol026_sheet210.jpg,race_elder_e,Race,1738,881.8,322.1,filled
+vol026_sheet210.jpg,race_elder_e,Race,1740,881.8,292.6,anchor
+vol026_sheet210.jpg,race_elder_w,Race,1701,799.1,884.5,anchor
+vol026_sheet210.jpg,race_elder_w,Race,1703,798.7,850.5,filled
+vol026_sheet210.jpg,race_elder_w,Race,1705,798.3,816.5,filled
+vol026_sheet210.jpg,race_elder_w,Race,1707,797.8,782.5,filled
+vol026_sheet210.jpg,race_elder_w,Race,1709,797.4,748.5,filled
+vol026_sheet210.jpg,race_elder_w,Race,1711,797.0,714.5,filled
+vol026_sheet210.jpg,race_elder_w,Race,1713,796.6,680.5,filled
+vol026_sheet210.jpg,race_elder_w,Race,1715,796.2,646.5,filled
+vol026_sheet210.jpg,race_elder_w,Race,1717,795.8,612.5,filled
+vol026_sheet210.jpg,race_elder_w,Race,1719,795.3,578.5,filled
+vol026_sheet210.jpg,race_elder_w,Race,1721,794.9,544.5,filled
+vol026_sheet210.jpg,race_elder_w,Race,1723,794.5,510.5,anchor
+vol026_sheet210.jpg,race_elder_w,Race,1725,795.2,481.4,filled
+vol026_sheet210.jpg,race_elder_w,Race,1727,795.9,452.3,filled
+vol026_sheet210.jpg,race_elder_w,Race,1729,796.5,423.1,filled
+vol026_sheet210.jpg,race_elder_w,Race,1731,797.2,394.0,filled
+vol026_sheet210.jpg,race_elder_w,Race,1733,797.9,364.9,anchor
+vol026_sheet210.jpg,race_green_e,Race,1600,887.2,1553.9,anchor
+vol026_sheet210.jpg,race_green_e,Race,1602,886.9,1521.4,filled
+vol026_sheet210.jpg,race_green_e,Race,1604,886.7,1489.0,filled
+vol026_sheet210.jpg,race_green_e,Race,1606,886.4,1456.5,filled
+vol026_sheet210.jpg,race_green_e,Race,1608,886.1,1424.0,filled
+vol026_sheet210.jpg,race_green_e,Race,1610,885.9,1391.6,filled
+vol026_sheet210.jpg,race_green_e,Race,1612,885.6,1359.1,filled
+vol026_sheet210.jpg,race_green_e,Race,1614,885.3,1326.6,filled
+vol026_sheet210.jpg,race_green_e,Race,1616,885.1,1294.2,filled
+vol026_sheet210.jpg,race_green_e,Race,1618,884.8,1261.7,filled
+vol026_sheet210.jpg,race_green_e,Race,1620,884.5,1229.2,filled
+vol026_sheet210.jpg,race_green_e,Race,1622,884.3,1196.8,filled
+vol026_sheet210.jpg,race_green_e,Race,1624,884.0,1164.3,filled
+vol026_sheet210.jpg,race_green_e,Race,1626,883.7,1131.8,filled
+vol026_sheet210.jpg,race_green_e,Race,1628,883.5,1099.4,filled
+vol026_sheet210.jpg,race_green_e,Race,1630,883.2,1066.9,anchor
+vol026_sheet210.jpg,race_green_w,Race,1601,801.0,1528.0,anchor
+vol026_sheet210.jpg,race_green_w,Race,1603,800.7,1495.1,filled
+vol026_sheet210.jpg,race_green_w,Race,1605,800.4,1462.2,filled
+vol026_sheet210.jpg,race_green_w,Race,1607,800.0,1429.4,filled
+vol026_sheet210.jpg,race_green_w,Race,1609,799.7,1396.5,filled
+vol026_sheet210.jpg,race_green_w,Race,1611,799.4,1363.6,filled
+vol026_sheet210.jpg,race_green_w,Race,1613,799.1,1330.7,filled
+vol026_sheet210.jpg,race_green_w,Race,1615,798.8,1297.8,filled
+vol026_sheet210.jpg,race_green_w,Race,1617,798.4,1265.0,filled
+vol026_sheet210.jpg,race_green_w,Race,1619,798.1,1232.1,filled
+vol026_sheet210.jpg,race_green_w,Race,1621,797.8,1199.2,anchor
+vol026_sheet210.jpg,race_green_w,Race,1623,798.4,1157.4,anchor
+vol026_sheet210.jpg,race_green_w,Race,1625,798.2,1129.4,filled
+vol026_sheet210.jpg,race_green_w,Race,1627,798.0,1101.3,filled
+vol026_sheet210.jpg,race_green_w,Race,1629,797.8,1073.3,filled
+vol026_sheet210.jpg,race_green_w,Race,1631,797.6,1045.3,filled
+vol026_sheet210.jpg,race_green_w,Race,1633,797.4,1017.2,filled
+vol026_sheet210.jpg,race_green_w,Race,1635,797.2,989.2,anchor
+vol026_sheet210.jpg,republic_green_e,Republic,1600,1310.2,1668.6,anchor
+vol026_sheet210.jpg,republic_green_e,Republic,1602,1310.2,1630.5,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1604,1310.2,1592.4,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1606,1310.2,1554.3,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1608,1310.2,1516.2,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1610,1310.2,1478.2,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1612,1310.2,1440.1,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1614,1310.2,1402.0,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1616,1310.2,1363.9,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1618,1310.2,1325.8,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1620,1310.2,1287.7,anchor
+vol026_sheet210.jpg,republic_green_e,Republic,1622,1316.5,1240.5,anchor
+vol026_sheet210.jpg,republic_green_e,Republic,1624,1317.1,1209.3,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1626,1317.7,1178.1,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1628,1318.3,1146.9,anchor
+vol026_sheet210.jpg,republic_green_e,Republic,1630,1319.1,1101.9,anchor
+vol026_sheet210.jpg,republic_green_e,Republic,1632,1318.7,1071.0,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1634,1318.3,1040.1,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1636,1318.0,1009.1,filled
+vol026_sheet210.jpg,republic_green_e,Republic,1638,1317.6,978.2,anchor
+vol026_sheet210.jpg,republic_green_w,Republic,1601,1280.8,1647.3,anchor
+vol026_sheet210.jpg,republic_green_w,Republic,1603,1281.0,1614.5,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1605,1281.1,1581.8,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1607,1281.3,1549.0,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1609,1281.5,1516.3,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1611,1281.7,1483.5,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1613,1281.8,1450.8,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1615,1282.0,1418.0,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1617,1282.2,1385.3,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1619,1282.4,1352.5,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1621,1282.5,1319.8,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1623,1282.7,1287.0,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1625,1282.9,1254.3,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1627,1283.1,1221.5,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1629,1283.2,1188.8,filled
+vol026_sheet210.jpg,republic_green_w,Republic,1631,1283.4,1156.0,anchor
+vol026_sheet210.jpg,republic_green_w,Republic,1633,1285.1,1088.7,anchor
+vol026_sheet210.jpg,vine_elder_w,Vine,1701,1509.8,887.9,anchor
+vol026_sheet210.jpg,vine_elder_w,Vine,1703,1509.2,858.6,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1705,1508.7,829.4,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1707,1508.1,800.1,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1709,1507.5,770.9,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1711,1507.0,741.6,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1713,1506.4,712.4,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1715,1505.8,683.1,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1717,1505.3,653.9,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1719,1504.7,624.6,anchor
+vol026_sheet210.jpg,vine_elder_w,Vine,1721,1503.1,571.0,anchor
+vol026_sheet210.jpg,vine_elder_w,Vine,1723,1503.0,541.7,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1725,1502.9,512.4,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1727,1502.8,483.1,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1729,1502.7,453.8,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1731,1502.7,424.5,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1733,1502.6,395.2,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1735,1502.5,365.9,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1737,1502.4,336.6,filled
+vol026_sheet210.jpg,vine_elder_w,Vine,1739,1502.3,307.3,anchor
+vol026_sheet210.jpg,vine_green_w,Vine,1601,1505.5,1706.6,anchor
+vol026_sheet210.jpg,vine_green_w,Vine,1603,1506.1,1669.8,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1605,1506.7,1633.0,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1607,1507.4,1596.1,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1609,1508.0,1559.3,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1611,1508.6,1522.5,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1613,1509.2,1485.7,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1615,1509.8,1448.9,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1617,1510.5,1412.0,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1619,1511.1,1375.2,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1621,1511.7,1338.4,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1623,1512.3,1301.6,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1625,1512.9,1264.8,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1627,1513.6,1227.9,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1629,1514.2,1191.1,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1631,1514.8,1154.3,anchor
+vol026_sheet210.jpg,vine_green_w,Vine,1633,1515.8,1099.0,anchor
+vol026_sheet210.jpg,vine_green_w,Vine,1635,1515.2,1070.0,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1637,1514.7,1041.0,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1639,1514.1,1011.9,filled
+vol026_sheet210.jpg,vine_green_w,Vine,1641,1513.5,982.9,anchor

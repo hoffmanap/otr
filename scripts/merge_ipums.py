@@ -39,6 +39,13 @@ from collections import Counter, defaultdict
 GRF_YEARS = ["1900", "1910", "1920", "1930", "1940"]
 
 
+def canon_core(core):
+    """Street renamings/variants that must match each other (Sanborn vs census spellings)."""
+    if any(t in core for t in ("bremen", "breman", "republic")):
+        return "republic"   # Bremen St was renamed Republic St; census rows say either, or both ("bremen or republic")
+    return core
+
+
 def norm_street(street):
     toks = re.sub(r"[.,]", "", street).strip().lower().split()
     DIR_MAP = {"e": "E", "east": "E", "w": "W", "west": "W",
@@ -54,13 +61,13 @@ def norm_street(street):
         toks = toks[1:]
     if len(toks) > 1 and toks[-1] in SUFFIXES:
         toks = toks[:-1]
-    return d, " ".join(toks)
+    return d, canon_core(" ".join(toks))
 
 
 def norm_grf(stdir, stname):
     d = (stdir or "").strip().upper()
     core = re.sub(r"[.,]", "", (stname or "")).strip().lower()
-    return d, core
+    return d, canon_core(core)
 
 
 def parse_do_layout(do_path):
