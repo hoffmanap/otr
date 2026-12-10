@@ -1140,6 +1140,15 @@ function reassignBlocks(){
   return un;
 }
 
+async function loadGeoData(){
+// the data file is shipped gzipped (the plain JSON exceeds the host's per-file limit); fall back to plain JSON
+try{
+  const r = await fetch('otr_geo_data.json.gz'); if(!r.ok) throw new Error(r.status);
+  if(typeof DecompressionStream==='undefined') throw new Error('no DecompressionStream');
+  return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+}catch(e){ return (await fetch('otr_geo_data.json')).json(); }
+}
+
 async function loadBlockEdits(){
   normalizeBlocks();
   reassignBlocks();   // shapes are baked into otr_geo_data.json; re-derive each address's block from them
@@ -1372,7 +1381,7 @@ function applyLimit(){
   const el=document.getElementById('limitNote'); if(el){ const {n,k}=limitCounts(); el.textContent = LIMIT_OTR ? `Showing ${k} of ${n} addresses (${n-k} outside the boundary hidden)` : `Showing all ${n} addresses`; }
 }
 Promise.all([
-  fetch('otr_geo_data.json').then(r=>r.json()),
+  loadGeoData(),
   fetch('otr_neighborhood_boundary.geojson').then(r=>r.json()).catch(()=>null)
 ]).then(([d,bgeo])=>{
   DATA = d;
