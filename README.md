@@ -50,7 +50,7 @@ ever need it in the repo, ask Claude to export it as `scripts/georeferencer.html
    then re-compress the data for hosting (`gzip -9 -k otr_geo_data.json && base64 -w0 otr_geo_data.json.gz > otr_geo_data.b64.txt`).
 6. Check the dots on the map with the boundary filter off, then commit and publish.
 
-Still to anchor: 1950 sheets 220, 228, 229, 230 and the 13 Kent State 1934 sheets.
+Still to anchor: 1950 sheets 228, 229, 230 and the 13 Kent State 1934 sheets.
 
 ## Status
 
@@ -58,7 +58,7 @@ The map uses real geographic coordinates: 98 sheet pieces are georeferenced (195
 State 1934 sheets for the southwest area, which carry no address data) and drawn with
 [Leaflet.ImageOverlay.Rotated](https://github.com/IvanSanchez/Leaflet.ImageOverlay.Rotated).
 
-Address anchoring + census matching currently covers **25 sheets, 5,378 addresses**, of which **3,306** matched a census
+Address anchoring + census matching currently covers **26 sheets, 5,732 addresses**, of which **3,558** matched a census
 household in at least one of the five census years (1900–1940). With the page's default
 "only count addresses inside the current OTR boundary" setting, the dots and charts use the subset inside the City's
 Over-the-Rhine polygon. Remaining sheets are added as anchors are supplied (see *Tools* above).
@@ -232,7 +232,7 @@ data/
   between anchors, not a full four-sided block. The page's freeform
   drag-to-select tool is the current workaround for analyzing a real block or
   any other custom area.
-- **Partial sheet coverage.** 25 of ~55 OTR sheets have address data so far; see *Tools* for what is still to anchor.
+- **Partial sheet coverage.** 26 of ~55 OTR sheets have address data so far; see *Tools* for what is still to anchor.
 - **Street renumbering isn't resolved.** A missing match in a given census year
   can mean the building wasn't matched for several different reasons — a real
   data gap, non-residential/commercial use that year, or a house-number change
