@@ -34,7 +34,7 @@ print('person rows',len(pr))
 im=cv2.imread(f'{S}/full/vol0{vol}_sheet{n}_fullres.jpg',cv2.IMREAD_GRAYSCALE); h,wd=im.shape; full=cv2.resize(im,(1648,round(h*1648/wd)))
 M={}; dims={}
 for code in pieces:
-    pil=Image.open(f'{OTR}/geo/vol_{code}.png').convert('RGBA'); a=np.array(pil); dims[code]=pil.size
+    pil=Image.open(OTR+'/'+json.load(open(f'{OTR}/otr_geo_data.json'))['sheets'][code]['img']).convert('RGBA'); a=np.array(pil); dims[code]=pil.size
     p=cv2.cvtColor(a[...,:3],cv2.COLOR_RGB2GRAY); mk=(a[...,3]>0).astype('uint8')*255
     sift=cv2.SIFT_create(6000); k1,d1=sift.detectAndCompute(full,None); k2,d2=sift.detectAndCompute(p,mk)
     m=cv2.BFMatcher().knnMatch(d1,d2,k=2); good=[x for x,y in m if x.distance<0.75*y.distance]

@@ -137,8 +137,8 @@ def load_grf_matches(addr_rows, grf_folder, year):
             continue
         for alt in a["street"].split("|"):   # "Central Parkway|Plum": street known by several names on the map
             d, core = norm_street(alt)
-            if "|" in a["street"] and re.search(r"\b(parkway|pkwy)$", alt.strip().lower()):
-                core = "central pkwy"      # keep the Parkway distinct from Central Ave when names are listed explicitly
+            if core == "central" and re.search(r"\b(parkway|pkwy)$", alt.strip().lower()):
+                core = "central pkwy"      # keep Central Parkway distinct from Central Ave
             wanted[(d, core, hn)].append(a)
             if d:
                 wanted[("", core, hn)]  # ensure fallback key exists even if empty
