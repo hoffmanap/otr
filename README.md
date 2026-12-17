@@ -19,33 +19,52 @@ group living across historic Sanborn maps. This repo is self-contained for OTR.
   density changed between 1900 and 1940, at three levels: the whole neighborhood,
   a street segment or block face, or a single building.
 
+## Tools (start here to add more data)
+
+| Tool | Where | What it does |
+|---|---|---|
+| **Anchor picker** — click house numbers on a sheet | [Open online](https://hoffmanap.github.io/otr/scripts/anchor_picker.html) · source: [`scripts/anchor_picker.html`](scripts/anchor_picker.html) | Load a full-resolution sheet scan, click the house numbers along one block face, export `otr_anchors_*.csv`. Runs entirely in the browser. |
+| **Sanborn Georeferencer** — place a sheet on the map | [Open (Claude artifact, owner-only link)](https://claude.ai/artifact/KJrGMCyZCsg96Lt9U5dyPd) | Drag a sheet image onto the basemap and export its corner coordinates; those corners are what `data/cincinnati_1950_manifest.json` stores (`placement: "hand-placed via georeferencer tool"`). |
+| **The atlas itself** | [hoffmanap.github.io/otr](https://hoffmanap.github.io/otr/) | Map + charts; the block-polygon editor lives here too. |
+
+The Georeferencer is a private Claude artifact, so the link only opens for the artifact's owner. If you
+ever need it in the repo, ask Claude to export it as `scripts/georeferencer.html`.
+
+### Adding a new sheet's addresses (current workflow)
+
+1. **Get the full-resolution scan** of the sheet (`data/new_full_scans/` or the Library of Congress IIIF image).
+2. **Georeference the sheet** with the Georeferencer if it isn't on the map yet (1950 sheets are all placed;
+   Kent State 1934 sheets 51–56, 65, 66, 79–83 are placed from `scripts/sets.py` / `scripts/build.py`).
+3. **Pick anchors** with the Anchor picker. One `block_id` = one straight frontage, one side of one street.
+   - Put **odd and even sides in separate block faces**, and **only one street per block face**.
+   - **Don't let a face cross a street.** Where numbers jump by ~100 at an intersection, end the face and start a new one
+     (the build step also drops invented addresses across big jumps, but clean anchors are better).
+   - If a street has two names, list both in the street column, e.g. `Central Parkway|Plum`
+     (Bremen/Republic is already handled automatically).
+4. **Save the CSV** as `data/otr_anchors_new_sheetNNN.csv` (anchor x,y are in pixels of the scan at 1648 px wide).
+5. **Run the pipeline** for that sheet (numbers the lots, drops street-crossing fills, matches GRF + IPUMS census
+   records, places addresses on the map):
+   ```
+   python3 scripts/add_sheet.py NNN VOL PIECE     # e.g. python3 scripts/add_sheet.py 219 26 219a
+   ```
+   then re-compress the data for hosting (`gzip -9 -k otr_geo_data.json && base64 -w0 otr_geo_data.json.gz > otr_geo_data.b64.txt`).
+6. Check the dots on the map with the boundary filter off, then commit and publish.
+
+Still to anchor: 1950 sheets 220, 228, 229, 230 and the 13 Kent State 1934 sheets.
+
 ## Status
 
-**Map now uses real geographic coordinates.** 65 sheet pieces (and counting) have
-been hand-georeferenced (lat/lon corners, from `data/cincinnati_1950_manifest.json`)
-and are placed on a real map with `index.html` using the
-[Leaflet.ImageOverlay.Rotated](https://github.com/IvanSanchez/Leaflet.ImageOverlay.Rotated)
-plugin. Note sheet 111 does not yet appear among the georeferenced sheets — assumed
-to simply not be georeferenced yet, not that it's outside the OTR boundary.
+The map uses real geographic coordinates: 98 sheet pieces are georeferenced (1950 Sanborn sheets plus 13 Kent
+State 1934 sheets for the southwest area, which carry no address data) and drawn with
+[Leaflet.ImageOverlay.Rotated](https://github.com/IvanSanchez/Leaflet.ImageOverlay.Rotated).
 
-Address anchoring + census matching (the dots, and the composition panels) still
-only covers Sanborn sheets 101–103 (574 addresses, pixel-anchored). For 102 and 103,
-addresses are plotted using the "102a"/"103a" split-piece georeference as an
-approximation, since only that split piece has been georeferenced so far — a small
-offset is possible until the full sheet is georeferenced. The other 62+ sheets are
-visible on the map but have no address points yet; more sheets and anchor data are
-expected incrementally. The full OTR sheet list (55+ sheets across volumes 025 and
-026) is in [`data/otr_sheet_list.txt`](data/otr_sheet_list.txt) — it is known to be
-missing sheets 104-120 (confirmed by georeferencing already done) and needs a fix.
+Address anchoring + census matching currently covers **25 sheets, 5,378 addresses**, of which **3,306** matched a census
+household in at least one of the five census years (1900–1940). With the page's default
+"only count addresses inside the current OTR boundary" setting, the dots and charts use the subset inside the City's
+Over-the-Rhine polygon. Remaining sheets are added as anchors are supplied (see *Tools* above).
 
-Of the 574 addresses anchored on these 3 sheets, 200 matched to a census household
-in at least one of the five census years (1900, 1910, 1920, 1930, 1940), and 131
-of those matched in two or more years, giving real longitudinal data for roughly
-a quarter of the mapped addresses so far. Match rate should improve as more sheets
-and more careful block-face splitting are added.
-
-Positions on the map are **pixel coordinates on the sheet image**, not yet real
-geographic coordinates — georeferencing to true lat/long is a planned next step.
+The page opens with a headline panel (did OTR change, 1900–1940?) built from matched census residents.
+Residents counts vary by year with record matching, so the panel reports shares, not raw counts.
 
 ## How it works (pipeline)
 
@@ -213,8 +232,7 @@ data/
   between anchors, not a full four-sided block. The page's freeform
   drag-to-select tool is the current workaround for analyzing a real block or
   any other custom area.
-- **3 of 55 sheets.** Everything here is a small, non-representative slice of
-  the full OTR boundary.
+- **Partial sheet coverage.** 25 of ~55 OTR sheets have address data so far; see *Tools* for what is still to anchor.
 - **Street renumbering isn't resolved.** A missing match in a given census year
   can mean the building wasn't matched for several different reasons — a real
   data gap, non-residential/commercial use that year, or a house-number change
