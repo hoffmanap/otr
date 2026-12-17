@@ -1110,8 +1110,12 @@ function vertsOf(id){ const r = DATA.census_blocks[id].coordinates[0]; return r.
 function setVerts(id, v){ DATA.census_blocks[id] = {type:'Polygon', coordinates:[[...v, v[0]]]}; }
 const toLL = v => v.map(p=>[p[1],p[0]]);
 
-// Re-derives a.census_block for every address from the CURRENT shapes: the
-// smallest block containing the point, else the nearest within 14 m.
+// Re-derives a.census_block for every address from the CURRENT shapes.
+// 1) per point: the smallest block containing it, else the nearest within 14 m;
+// 2) per block face (sheet + block_id, which never crosses an intersection): a face belongs to
+//    ONE block, so addresses a neighbouring or overlapping polygon has grabbed are handed back
+//    to the block the face's points sit closest to (this is what used to let a freshly drawn or
+//    oversized polygon "eat" points from the block next to it).
 function reassignBlocks(){
   const blocks = Object.entries(DATA.census_blocks).map(([id,g])=>{
     const ring = g.coordinates[0];
@@ -1119,23 +1123,39 @@ function reassignBlocks(){
     ring.forEach(([x,y])=>{minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y);});
     return {id, ring, minx,miny,maxx,maxy, area:ringArea(ring)};
   });
-  let un = 0;
-  (ALL_ADDRESSES||DATA.addresses).forEach(a=>{
-    if(!a.latlon) return;
+  const addrs = (ALL_ADDRESSES||DATA.addresses).filter(a=>a.latlon);
+  const info = addrs.map(a=>{
     const lat=a.latlon[0], lon=a.latlon[1];
-    let best=null;
+    let best=null; const cand = {};
     blocks.forEach(b=>{
-      if(lon<b.minx||lon>b.maxx||lat<b.miny||lat>b.maxy) return;
-      if(ringContains(b.ring,lon,lat) && (!best||b.area<best.area)) best=b;
+      if(lon<b.minx-0.0003||lon>b.maxx+0.0003||lat<b.miny-0.0003||lat>b.maxy+0.0003) return;
+      const inside = lon>=b.minx&&lon<=b.maxx&&lat>=b.miny&&lat<=b.maxy && ringContains(b.ring,lon,lat);
+      const d = distToRingM(b.ring,lon,lat);
+      if(inside || d<14) cand[b.id] = {d, inside};
+      if(inside && (!best||b.area<best.area)) best=b;
     });
-    if(!best){
-      let bd=14;
-      blocks.forEach(b=>{
-        if(lon<b.minx-0.0003||lon>b.maxx+0.0003||lat<b.miny-0.0003||lat>b.maxy+0.0003) return;
-        const d=distToRingM(b.ring,lon,lat); if(d<bd){bd=d;best=b;}
-      });
-    }
-    if(best) a.census_block = best.id; else { delete a.census_block; un++; }
+    let id = best ? best.id : null;
+    if(!id){ let bd=14; Object.entries(cand).forEach(([k,c])=>{ if(c.d<bd){bd=c.d;id=k;} }); }
+    return {a, cand, id};
+  });
+  // face vote: which block is each face's point nearest (by distance to its edge)?
+  const faces = {};
+  info.forEach(r=>{
+    if(r.a.sheet==null || r.a.block_id==null) return;
+    let nb=null, nd=1e9; Object.entries(r.cand).forEach(([k,c])=>{ if(c.d<nd){nd=c.d;nb=k;} });
+    if(!nb) return;
+    const f = faces[r.a.sheet+'|'+r.a.block_id] = faces[r.a.sheet+'|'+r.a.block_id] || {n:0, v:{}};
+    f.n++; f.v[nb] = (f.v[nb]||0)+1;
+  });
+  Object.values(faces).forEach(f=>{
+    let w=null, wn=0; Object.entries(f.v).forEach(([k,n])=>{ if(n>wn){wn=n;w=k;} });
+    f.win = (f.n>=3 && wn/f.n>=0.6) ? w : null;
+  });
+  let un = 0;
+  info.forEach(r=>{
+    const f = faces[r.a.sheet+'|'+r.a.block_id];
+    if(f && f.win && r.id!==f.win && r.cand[f.win]) r.id = f.win;
+    if(r.id) r.a.census_block = r.id; else { delete r.a.census_block; un++; }
   });
   return un;
 }
