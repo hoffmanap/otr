@@ -1396,7 +1396,7 @@ function renderEditButtons(row){
   add('Delete corner', ()=>deleteVertex(), {disabled: !(editSel && editSelV>=0)});
   add('Delete block', deleteBlock, {disabled: !editSel});
   add('Undo', undo, {disabled: !undoStack.length});
-  add('Export edits', exportEdits);
+  if(!editDb) add('Export edits', exportEdits);
   add('Reset all edits', resetAllEdits);
   const s = document.createElement('div'); s.id='editStatus'; s.className='stat'; s.style.cssText='width:100%;margin-top:4px;'; s.textContent = editStatus; row.appendChild(s);
   const h = document.createElement('div'); h.className='stat'; h.style.cssText='width:100%;font-size:11px;opacity:.8;';
