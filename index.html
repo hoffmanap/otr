@@ -1068,6 +1068,17 @@ let editPolys = {};            // id -> L.polygon
 let editSel = null, editSelV = -1;
 let newPts = null;             // points of a block being drawn, or null
 let undoStack = [];
+const LOCAL_KEY = 'otr_block_edits_v1';
+function localEdits(){   // hand edits relative to the auto-traced blocks: {id: geojson-string | '' (deleted)}
+  const out = {};
+  Object.entries(DATA.census_blocks).forEach(([id,g])=>{ const j = JSON.stringify(g); if(!AUTO_BLOCKS[id] || JSON.stringify(AUTO_BLOCKS[id]) !== j) out[id] = j; });
+  Object.keys(AUTO_BLOCKS).forEach(id=>{ if(!DATA.census_blocks[id]) out[id] = ''; });
+  return out;
+}
+function exportEdits(){
+  const blob = new Blob([JSON.stringify(localEdits())], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'otr_block_edits.json'; a.click();
+}
 let savedJson = {}, editSaveTimer = null, editQueue = Promise.resolve(), editStatus = '', resetArmed = false;
 
 const ST_NORMAL = {color:'#d2481f', weight:1.5, fillColor:'#f2b66d', fillOpacity:0.16};
@@ -1179,9 +1190,18 @@ async function loadBlockEdits(){
   normalizeBlocks();
   reassignBlocks();   // shapes are baked into otr_geo_data.json; re-derive each address's block from them
   AUTO_BLOCKS = JSON.parse(JSON.stringify(DATA.census_blocks || {}));
-  if(!(window.claude && claude.use)) return;
-  try{ editDb = await claude.use('db'); }catch(e){ editDb = null; }
-  if(!editDb) return;
+  if(window.claude && claude.use){ try{ editDb = await claude.use('db'); }catch(e){ editDb = null; } }
+  if(!editDb){   // GitHub Pages / no database: keep hand edits in this browser's localStorage
+    try{
+      const loc = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'); let n = 0;
+      Object.entries(loc).forEach(([id,j])=>{
+        if(j === ''){ delete DATA.census_blocks[id]; n++; }
+        else { try{ DATA.census_blocks[id] = JSON.parse(j); n++; }catch(e){} }
+      });
+      if(n){ normalizeBlocks(); reassignBlocks(); BLOCK_GROUPS = null; if(dotMode==='block') buildMarkers(); renderLegend(); }
+    }catch(e){}
+    return;
+  }
   try{
     const snap = await editDb.collection('block_edits').get();
     let n = 0;
@@ -1204,7 +1224,11 @@ function syncEdits(){
   Object.entries(geoms).forEach(([id,g])=>{ const j = JSON.stringify(g); if(savedJson[id] !== j) writes.push([id, {geojson:j, deleted:false, updated:now}, j]); });
   Object.keys(savedJson).forEach(id=>{ if(!geoms[id] && savedJson[id] !== '') writes.push([id, {geojson:'', deleted:true, updated:now}, '']); });
   Object.keys(AUTO_BLOCKS).forEach(id=>{ if(!geoms[id] && savedJson[id] === undefined) writes.push([id, {geojson:'', deleted:true, updated:now}, '']); });
-  if(!editDb){ setEditStatus(`Edits are NOT being saved (database unavailable or read-only). ${un} addresses outside any block.`); return; }
+  if(!editDb){
+    try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(localEdits())); setEditStatus(`Saved in this browser only (no shared database here) — use “Export edits” to keep or share them. ${un} addresses outside any block (red dots).`); }
+    catch(e){ setEditStatus('Edits are NOT being saved (no database and browser storage is blocked) — use “Export edits” before leaving. ' + un + ' addresses outside any block.'); }
+    return;
+  }
   if(!writes.length){ setEditStatus(`All edits saved. ${un} addresses outside any block (red dots).`); return; }
   setEditStatus('Saving…');
   editQueue = editQueue.then(async ()=>{
@@ -1338,7 +1362,7 @@ function enterEditMode(){
   mapObj.doubleClickZoom.disable();
   mapObj.on('click', onEditMapClick); mapObj.on('mousemove', onEditMove);
   document.addEventListener('keydown', onEditKey);
-  setEditStatus(editDb ? 'Click a block to select it. Red dots = addresses outside every block.' : 'Editing — but edits will NOT be saved here (no database access).');
+  setEditStatus(editDb ? 'Click a block to select it. Red dots = addresses outside every block.' : 'Editing — no shared database here, so edits are kept in this browser only (use “Export edits” to share them).');
   renderControls();
 }
 function exitEditMode(){
@@ -1357,6 +1381,7 @@ async function resetAllEdits(){
   resetArmed = false;
   DATA.census_blocks = JSON.parse(JSON.stringify(AUTO_BLOCKS));
   if(editDb){ try{ const snap = await editDb.collection('block_edits').get(); for(const d of snap.docs) await editDb.doc('block_edits/'+d.id).delete(); }catch(e){ console.warn('reset failed', e); } }
+  try{ localStorage.removeItem(LOCAL_KEY); }catch(e){}
   savedJson = {}; undoStack = []; editSel = null; editSelV = -1;
   editLayer.clearLayers(); editPolys = {}; Object.keys(DATA.census_blocks).forEach(makePoly); buildHandles();
   reassignBlocks(); drawRefDots(); setEditStatus('Reset to the auto-traced blocks.'); renderControls();
@@ -1371,6 +1396,7 @@ function renderEditButtons(row){
   add('Delete corner', ()=>deleteVertex(), {disabled: !(editSel && editSelV>=0)});
   add('Delete block', deleteBlock, {disabled: !editSel});
   add('Undo', undo, {disabled: !undoStack.length});
+  add('Export edits', exportEdits);
   add('Reset all edits', resetAllEdits);
   const s = document.createElement('div'); s.id='editStatus'; s.className='stat'; s.style.cssText='width:100%;margin-top:4px;'; s.textContent = editStatus; row.appendChild(s);
   const h = document.createElement('div'); h.className='stat'; h.style.cssText='width:100%;font-size:11px;opacity:.8;';
